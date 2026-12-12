@@ -7,7 +7,7 @@ export default function AdminLogin() {
     <div className="shell">
       <Topbar />
       <main className="narrow">
-        <p className="eyebrow">Back-office agence</p>
+        <p className="eyebrow">Espace de l&apos;agence</p>
         <h1>Connexion opérateur</h1>
         <ActionForm action={operatorLogin} submit="Se connecter">
           <label className="field"><span>E-mail</span><input type="email" name="email" autoComplete="username" required /></label>

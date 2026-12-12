@@ -35,7 +35,7 @@ export default async function Preferences({ searchParams }: PageProps<"/preferen
         <Chips legend="Villes" name="cities" items={cities} selected={member.cities} />
         {events.length > 0 && (
           <Chips legend="Événements à venir" name="events" selected={member.event_ids}
-            items={events.map((e) => ({ id: e.id, label: `${e.name} · ${dateShort(e.starts_at)}` }))} />
+            items={events.map((e) => ({ id: e.id, label: `${e.name}, ${dateShort(e.starts_at)}` }))} />
         )}
         <button className="btn">Enregistrer</button>
       </form>

@@ -4,6 +4,7 @@ import { requireMember } from "@/lib/session";
 import { OFFER_SELECT, seatsLeft, type Offer } from "@/lib/offers";
 import { dateLong, euros } from "@/lib/format";
 import { OfferLive } from "@/components/OfferLive";
+import { OfferVisual } from "@/components/SportArt";
 
 export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
   const { id } = await params;
@@ -22,24 +23,25 @@ export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
 
   return (
     <div className="split">
+      <div className="offer-art">
+        <OfferVisual sport={ev.sport} imageUrl={offer.image_url} />
+      </div>
       <div>
-        {offer.image_url && <div className="visual card" style={{ backgroundImage: `url(${offer.image_url})`, padding: 0, marginBottom: 24 }} />}
-        <p className="eyebrow">Accès membres · {offer.category}</p>
+        <p className="eyebrow">Accès réservé aux membres</p>
         <h1>{ev.name}</h1>
         <dl className="meta">
           <dt>Date</dt><dd>{dateLong(ev.starts_at)}</dd>
           <dt>Lieu</dt><dd>{ev.venue}, {city.label}</dd>
           <dt>Catégorie</dt><dd>{offer.category}</dd>
-          {ev.nominative && <><dt>Billets</dt><dd>Nominatifs</dd></>}
+          {ev.nominative && <><dt>Billets</dt><dd>Nominatifs, au nom de chaque porteur</dd></>}
         </dl>
         {offer.description && <p style={{ whiteSpace: "pre-line" }}>{offer.description}</p>}
-      </div>
-      <div className="card">
-        <p className="muted small" style={{ margin: 0 }}>Prix membre, par place</p>
-        <p className="price">{euros(offer.price_cents)}</p>
-        {closed
-          ? <p className="muted">Cette vente est terminée.</p>
-          : <OfferLive offerId={id} endsAt={offer.ends_at} initialLeft={left} maxPerMember={settings.max_seats_per_member} alreadyMine={alreadyMine} nominative={ev.nominative} />}
+        <div className="panel">
+          <p className="price">{euros(offer.price_cents)} <span className="small muted" style={{ fontFamily: "var(--sans)" }}>la place</span></p>
+          {closed
+            ? <p className="muted">Cette vente est terminée.</p>
+            : <OfferLive offerId={id} endsAt={offer.ends_at} total={offer.stock_initial} initialLeft={left} maxPerMember={settings.max_seats_per_member} alreadyMine={alreadyMine} nominative={ev.nominative} />}
+        </div>
       </div>
     </div>
   );

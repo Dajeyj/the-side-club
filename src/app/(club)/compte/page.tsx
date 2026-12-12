@@ -14,7 +14,7 @@ export default async function Account() {
   return (
     <>
       <h1>Mon compte</h1>
-      <p className="muted">{member.first_name} {member.last_name} · {member.phone}{member.email ? ` · ${member.email}` : ""}</p>
+      <p className="lead">{member.first_name} {member.last_name}<br />{member.phone}{member.email ? <><br />{member.email}</> : null}</p>
 
       <section>
         <h2>Mes achats</h2>

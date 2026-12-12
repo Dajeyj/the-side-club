@@ -23,9 +23,9 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
 
   return (
     <>
-      <p className="eyebrow"><Link href="/admin/ventes">Ventes</Link> · {STATUS_LABEL[o.status]}</p>
+      <p className="eyebrow"><Link href="/admin/ventes">Ventes</Link>, {STATUS_LABEL[o.status].toLowerCase()}</p>
       <h1>{o.event_name} – {o.category}</h1>
-      <p className="muted">Événement le {dateLong(o.event_starts_at)} · vente jusqu&apos;au {dateLong(o.ends_at)} · {euros(o.price_cents)} la place</p>
+      <p className="muted">Événement le {dateLong(o.event_starts_at)}. Vente jusqu&apos;au {dateLong(o.ends_at)}, {euros(o.price_cents)} la place.</p>
 
       <div className="row" style={{ margin: "20px 0 32px" }}>
         {o.status !== "published" && <StatusButton id={id} status="published" label="Publier la vente" primary />}

@@ -30,7 +30,7 @@ export default async function AdminOffers() {
         <h3>Nouvelle vente</h3>
         {events.length === 0 ? <p className="muted">Créez d&apos;abord un <Link href="/admin/evenements">événement</Link> à venir.</p> : (
           <ActionForm action={createOffer} submit="Créer en brouillon">
-            <label className="field"><span>Événement</span><select name="event_id">{events.map((e) => <option key={e.id} value={e.id}>{e.name} · {dateShort(e.starts_at)}</option>)}</select></label>
+            <label className="field"><span>Événement</span><select name="event_id">{events.map((e) => <option key={e.id} value={e.id}>{e.name}, {dateShort(e.starts_at)}</option>)}</select></label>
             <label className="field"><span>Catégorie (ex. Catégorie 1, Loge, Hospitalité)</span><input type="text" name="category" required /></label>
             <div className="row" style={{ alignItems: "stretch" }}>
               <label className="field" style={{ flex: 1 }}><span>Prix membre par place (€)</span><input type="text" name="price" inputMode="decimal" required /></label>

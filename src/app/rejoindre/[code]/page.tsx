@@ -3,6 +3,7 @@ import { Topbar } from "@/components/Topbar";
 import { OtpForm } from "@/components/OtpForm";
 import { joinSendCode } from "@/app/actions/auth";
 import { db } from "@/lib/db";
+import { SportArt } from "@/components/SportArt";
 
 export default async function Join({ params }: PageProps<"/rejoindre/[code]">) {
   const { code } = await params;
@@ -11,8 +12,9 @@ export default async function Join({ params }: PageProps<"/rejoindre/[code]">) {
   return (
     <div className="shell">
       <Topbar />
-      <main className="narrow">
-        <p className="eyebrow">Invitation · {channel.type === "clients" ? "The Side Club" : channel.name}</p>
+      <main className="auth">
+        <div>
+        <p className="eyebrow">{channel.type === "clients" ? "Invitation de The Side Club" : `Invitation de ${channel.name}`}</p>
         <h1>Rejoindre le club</h1>
         <p className="muted">Gratuit, sans engagement. Vous recevrez les ventes de dernière minute qui correspondent à vos envies.</p>
         <OtpForm sendCode={joinSendCode} submitLabel="Recevoir mon code">
@@ -28,6 +30,8 @@ export default async function Join({ params }: PageProps<"/rejoindre/[code]">) {
             <span>J&apos;accepte de recevoir par SMS les ventes réservées aux membres de The Side Club. Désinscription à tout moment (STOP).</span>
           </label>
         </OtpForm>
+        </div>
+        <div className="art"><SportArt sport="football" /></div>
       </main>
     </div>
   );

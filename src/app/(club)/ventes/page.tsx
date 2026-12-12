@@ -3,6 +3,7 @@ import { db, must } from "@/lib/db";
 import { requireMember } from "@/lib/session";
 import { OFFER_SELECT, seatsLeft, type Offer } from "@/lib/offers";
 import { dateLong, euros } from "@/lib/format";
+import { OfferVisual } from "@/components/SportArt";
 
 export default async function Sales() {
   const member = await requireMember("/ventes");
@@ -16,25 +17,26 @@ export default async function Sales() {
       <p className="eyebrow">Bonjour {member.first_name}</p>
       <h1>Ventes en cours</h1>
       {offers.length === 0 ? (
-        <p className="muted">Aucune vente ouverte pour le moment. Vous serez prévenu par SMS dès qu&apos;une place se libère.</p>
+        <p className="lead">Aucune vente ouverte pour le moment. Vous recevrez un SMS dès qu&apos;une place correspondant à vos envies se libère.</p>
       ) : (
-        <div className="grid">
+        <ul className="sales" style={{ marginTop: 40 }}>
           {offers.map((o, i) => (
-            <Link key={o.id} href={`/ventes/${o.id}`} className="card card-link">
-              <div className={`visual ${o.image_url ? "" : "visual-empty"}`} style={o.image_url ? { backgroundImage: `url(${o.image_url})` } : undefined}>
-                {!o.image_url && <span>{o.category}</span>}
-              </div>
-              <div className="body">
-                <h3>{o.events.name}</h3>
-                <p className="muted small">{dateLong(o.events.starts_at)} · {o.events.venue}</p>
-                <div className="row between">
-                  <strong>{euros(o.price_cents)}</strong>
-                  <span className={`tag ${left[i] > 0 ? "tag-live" : ""}`}>{left[i] > 0 ? `${left[i]} place(s) · ${o.category}` : "Complet"}</span>
+            <li key={o.id} className="sale">
+              <Link href={`/ventes/${o.id}`}>
+                <OfferVisual sport={o.events.sport} imageUrl={o.image_url} />
+                <div>
+                  <h3>{o.events.name}</h3>
+                  <p className="when">{dateLong(o.events.starts_at)}</p>
+                  <p className="when">{o.events.venue}, {o.category}</p>
                 </div>
-              </div>
-            </Link>
+                <div className="sale-price">
+                  <strong>{euros(o.price_cents)}</strong>
+                  <span className={`tag ${left[i] > 0 ? "tag-live" : ""}`}>{left[i] > 0 ? `${left[i]} place${left[i] > 1 ? "s" : ""} restante${left[i] > 1 ? "s" : ""}` : "Complet"}</span>
+                </div>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </>
   );

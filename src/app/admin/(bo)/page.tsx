@@ -21,7 +21,7 @@ export default async function Dashboard() {
     <>
       <h1>Tableau de bord du pilote</h1>
       <div className="kpis">
-        <div className="kpi"><strong>{members}</strong><span>membres · inscription {pct(membersWithAudience, audience)}</span></div>
+        <div className="kpi"><strong>{members}</strong><span>membres, inscription {pct(membersWithAudience, audience)}</span></div>
         <div className="kpi"><strong>{pct(clicks, sent)}</strong><span>clic SMS ({sent} envoyés)</span></div>
         <div className="kpi"><strong>{pct(paid, clicks)}</strong><span>conversion des clics</span></div>
         <div className="kpi"><strong>{pct(sold, proposed)}</strong><span>écoulement ({sold} / {proposed} places)</span></div>

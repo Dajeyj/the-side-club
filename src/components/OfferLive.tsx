@@ -12,8 +12,8 @@ function remaining(ms: number) {
 }
 
 /** F6 : stock restant en direct (rafraîchi toutes les 5 s), compte à rebours, formulaire d'achat. */
-export function OfferLive({ offerId, endsAt, initialLeft, maxPerMember, alreadyMine, nominative }: {
-  offerId: string; endsAt: string; initialLeft: number; maxPerMember: number; alreadyMine: number; nominative: boolean;
+export function OfferLive({ offerId, endsAt, total, initialLeft, maxPerMember, alreadyMine, nominative }: {
+  offerId: string; endsAt: string; total: number; initialLeft: number; maxPerMember: number; alreadyMine: number; nominative: boolean;
 }) {
   const [left, setLeft] = useState(initialLeft);
   const [now, setNow] = useState(() => Date.now());
@@ -32,15 +32,17 @@ export function OfferLive({ offerId, endsAt, initialLeft, maxPerMember, alreadyM
 
   const max = Math.min(maxPerMember - alreadyMine, left);
   const open = msLeft > 0 && left > 0;
+  const mine = open && max > 0 ? Math.min(qty, max) : 0;
 
   return (
     <>
       <div className="live" aria-live="polite">
-        <div><span className="small muted">Places restantes</span><strong>{left}</strong></div>
-        <div><span className="small muted">Fin de la vente</span><strong>{remaining(msLeft)}</strong></div>
+        <div><span>Places restantes</span><strong>{left} sur {total}</strong></div>
+        <div><span>Fin de la vente</span><strong>{remaining(msLeft)}</strong></div>
       </div>
+      {total <= 80 && <SeatRow total={total} left={left} mine={mine} />}
       {open && max <= 0 ? (
-        <p className="muted">Vous avez déjà {alreadyMine} place(s) pour cette vente, le maximum par membre.</p>
+        <p className="muted">Vous avez déjà {alreadyMine} place{alreadyMine > 1 ? "s" : ""} pour cette vente, le maximum par membre.</p>
       ) : open ? (
         <form onSubmit={submitWith(action)}>
           {state.error && <p className="error" role="alert">{state.error}</p>}
@@ -63,6 +65,25 @@ export function OfferLive({ offerId, endsAt, initialLeft, maxPerMember, alreadyM
       ) : (
         <p className="muted">{left <= 0 ? "Toutes les places ont trouvé preneur." : "Cette vente est terminée."}</p>
       )}
+    </>
+  );
+}
+
+/** Le stock comme une rangée de sièges : pris, les vôtres (la quantité choisie), libres. Les chiffres restent dans le texte ci-dessus. */
+function SeatRow({ total, left, mine }: { total: number; left: number; mine: number }) {
+  const taken = total - left;
+  return (
+    <>
+      <div className="seats" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={`seat ${i < taken ? "taken" : i < taken + mine ? "mine" : ""}`} />
+        ))}
+      </div>
+      <div className="seats-legend" aria-hidden="true">
+        <span><i className="l-taken" />Déjà réservées</span>
+        {mine > 0 && <span><i className="l-mine" />Votre sélection</span>}
+        <span><i />Disponibles</span>
+      </div>
     </>
   );
 }
