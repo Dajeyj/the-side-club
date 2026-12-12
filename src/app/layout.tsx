@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Geist, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
@@ -14,10 +13,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${sans.variable} ${serif.variable}`}>
-      <body>
-        {/* Toutes les pages dépendent de la session : une frontière Suspense racine suffit en mode cacheComponents. */}
-        <Suspense>{children}</Suspense>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

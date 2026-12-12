@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { verifyCode, type OtpState } from "@/app/actions/auth";
+import { submitWith } from "./submit";
 
 /** Étape 1 (champs fournis par la page en `children`) puis étape 2 : saisie du code reçu par SMS. */
 export function OtpForm({ sendCode, children, submitLabel, next }: {
@@ -15,7 +16,7 @@ export function OtpForm({ sendCode, children, submitLabel, next }: {
 
   if (sent.step === "phone") {
     return (
-      <form action={send}>
+      <form onSubmit={submitWith(send)}>
         {sent.error && <p className="error" role="alert">{sent.error}</p>}
         <input type="hidden" name="next" value={next ?? ""} />
         {children}
@@ -24,7 +25,7 @@ export function OtpForm({ sendCode, children, submitLabel, next }: {
     );
   }
   return (
-    <form action={check}>
+    <form onSubmit={submitWith(check)}>
       <p>Code envoyé par SMS au <strong>{sent.phone}</strong>.</p>
       {sent.devCode && <p className="notice">Mode démo (SMS simulés) : votre code est <strong>{sent.devCode}</strong></p>}
       {checked.error && <p className="error" role="alert">{checked.error}</p>}

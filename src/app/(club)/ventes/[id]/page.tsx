@@ -7,14 +7,16 @@ import { OfferLive } from "@/components/OfferLive";
 
 export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
   const { id } = await params;
-  await requireMember(`/ventes/${id}`);
+  const member = await requireMember(`/ventes/${id}`);
   const { data: offer } = await db.from("offers").select(OFFER_SELECT).eq("id", id).neq("status", "draft").maybeSingle<Offer>();
   if (!offer) notFound();
-  const [left, settings, city] = await Promise.all([
+  const [left, settings, city, mine] = await Promise.all([
     seatsLeft(id),
     db.from("settings").select("max_seats_per_member").single().then(must),
     db.from("cities").select("label").eq("id", offer.events.city).single().then(must),
+    db.from("orders").select("quantity, status, expires_at").eq("offer_id", id).eq("member_id", member.id).in("status", ["paid", "pending"]).then(must),
   ]);
+  const alreadyMine = mine.filter((o) => o.status === "paid" || new Date(o.expires_at) > new Date()).reduce((a, o) => a + o.quantity, 0);
   const closed = offer.status === "closed" || new Date(offer.ends_at) < new Date() || new Date(offer.starts_at) > new Date();
   const ev = offer.events;
 
@@ -37,7 +39,7 @@ export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
         <p className="price">{euros(offer.price_cents)}</p>
         {closed
           ? <p className="muted">Cette vente est terminée.</p>
-          : <OfferLive offerId={id} endsAt={offer.ends_at} initialLeft={left} maxPerMember={settings.max_seats_per_member} nominative={ev.nominative} />}
+          : <OfferLive offerId={id} endsAt={offer.ends_at} initialLeft={left} maxPerMember={settings.max_seats_per_member} alreadyMine={alreadyMine} nominative={ev.nominative} />}
       </div>
     </div>
   );

@@ -51,6 +51,8 @@ main { padding-bottom: 80px; }
 .card-link:hover { border-color: var(--brass); }
 .card-link .body { padding: 20px; }
 .visual { aspect-ratio: 16 / 9; background: var(--surface-2) center / cover; }
+.visual-empty { display: flex; align-items: flex-end; padding: 16px 20px; color: var(--brass); font-family: var(--serif); font-size: 1.3rem;
+  background: linear-gradient(90deg, transparent 49.6%, var(--line) 49.6%, var(--line) 50.4%, transparent 50.4%), radial-gradient(circle at 50% 50%, transparent 22%, var(--line) 22.3%, var(--line) 23%, transparent 23.3%), var(--surface-2); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--brass); background: var(--brass); color: var(--brass-ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 .btn:hover { filter: brightness(1.08); }

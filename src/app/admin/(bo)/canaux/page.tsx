@@ -24,7 +24,7 @@ export default async function Channels() {
       <div className="card" style={{ maxWidth: 520 }}>
         <h3>Nouveau canal</h3>
         <ActionForm action={createChannel} submit="Créer le lien">
-          <label className="field"><span>Nom (ex. CE Airbus Toulouse)</span><input type="text" name="name" required /></label>
+          <label className="field"><span>Nom (ex. CE Entreprise Toulouse)</span><input type="text" name="name" required /></label>
           <label className="field"><span>Type</span><select name="type">{Object.entries(TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           <label className="field"><span>Audience : salariés ou clients qui recevront le lien (pour le taux d&apos;inscription)</span><input type="number" name="audience_size" min={1} /></label>
         </ActionForm>

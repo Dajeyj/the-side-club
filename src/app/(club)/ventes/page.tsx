@@ -21,7 +21,9 @@ export default async function Sales() {
         <div className="grid">
           {offers.map((o, i) => (
             <Link key={o.id} href={`/ventes/${o.id}`} className="card card-link">
-              <div className="visual" style={o.image_url ? { backgroundImage: `url(${o.image_url})` } : undefined} />
+              <div className={`visual ${o.image_url ? "" : "visual-empty"}`} style={o.image_url ? { backgroundImage: `url(${o.image_url})` } : undefined}>
+                {!o.image_url && <span>{o.category}</span>}
+              </div>
               <div className="body">
                 <h3>{o.events.name}</h3>
                 <p className="muted small">{dateLong(o.events.starts_at)} · {o.events.venue}</p>

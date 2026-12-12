@@ -4,7 +4,11 @@ export type OfferStat = {
   sms_sent: number; sms_clicks: number; first_sms_at: string | null; last_sale_at: string | null;
 };
 
-export const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : "—");
+export function pct(a: number, b: number) {
+  if (!b) return "—";
+  const r = (a / b) * 100;
+  return `${r.toLocaleString("fr-FR", { maximumFractionDigits: r < 10 ? 1 : 0 })} %`;
+}
 
 /** Délai de vente : du premier SMS à la dernière place vendue, si la vente est complète. */
 export function sellTime(o: OfferStat) {

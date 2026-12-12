@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { submitWith } from "./submit";
 
 type Res = { error?: string; ok?: string };
 
@@ -9,8 +10,10 @@ export function ActionForm({ action, submit, children, className }: {
   action: (s: Res, f: FormData) => Promise<Res>; submit: string; children: React.ReactNode; className?: string;
 }) {
   const [state, run, pending] = useActionState(action, {});
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (state.ok) form.current?.reset(); }, [state]);
   return (
-    <form action={run} className={className}>
+    <form ref={form} onSubmit={submitWith(run)} className={className}>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       {state.ok && <p className="ok" role="status">{state.ok}</p>}
       {children}
