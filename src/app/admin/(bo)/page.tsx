@@ -14,7 +14,7 @@ export default async function Dashboard() {
   const members = sum(channels, (c) => c.members);
   const audience = sum(channels.filter((c) => c.audience_size), (c) => c.audience_size);
   const membersWithAudience = sum(channels.filter((c) => c.audience_size), (c) => c.members);
-  const sent = sum(offers, (o) => o.sms_sent), clicks = sum(offers, (o) => o.sms_clicks), paid = sum(offers, (o) => o.orders_paid);
+  const sent = sum(offers, (o) => o.sms_sent), clicks = sum(offers, (o) => o.sms_clicks), paid = sum(offers, (o) => o.buyers_from_sms);
   const sold = sum(offers, (o) => o.seats_sold), proposed = sum(offers, (o) => o.stock_initial);
 
   return (
@@ -47,7 +47,7 @@ export default async function Dashboard() {
           <thead><tr><th>Vente</th><th>Statut</th><th className="num">SMS</th><th className="num">Clic</th><th className="num">Conversion</th><th className="num">Écoulement</th><th className="num">Délai</th><th className="num">CA</th></tr></thead>
           <tbody>{offers.map((o) => (
             <tr key={o.id}><td><Link href={`/admin/ventes/${o.id}`}>{o.event_name} – {o.category}</Link></td><td>{STATUS_LABEL[o.status]}</td>
-              <td className="num">{o.sms_sent}</td><td className="num">{pct(o.sms_clicks, o.sms_sent)}</td><td className="num">{pct(o.orders_paid, o.sms_clicks)}</td>
+              <td className="num">{o.sms_sent}</td><td className="num">{pct(o.sms_clicks, o.sms_sent)}</td><td className="num">{pct(o.buyers_from_sms, o.sms_clicks)}</td>
               <td className="num">{pct(o.seats_sold, o.stock_initial)}</td><td className="num">{sellTime(o)}</td><td className="num">{euros(o.revenue_cents)}</td></tr>
           ))}</tbody>
         </table></div>

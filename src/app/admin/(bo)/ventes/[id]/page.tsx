@@ -37,8 +37,8 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
         <div className="kpi"><strong>{o.seats_sold} / {o.stock_initial}</strong><span>places vendues ({pct(o.seats_sold, o.stock_initial)})</span></div>
         <div className="kpi"><strong>{left}</strong><span>places disponibles</span></div>
         <div className="kpi"><strong>{euros(o.revenue_cents)}</strong><span>chiffre d&apos;affaires</span></div>
-        <div className="kpi"><strong>{pct(o.sms_clicks, o.sms_sent)}</strong><span>clic SMS ({o.sms_clicks} / {o.sms_sent})</span></div>
-        <div className="kpi"><strong>{pct(o.orders_paid, o.sms_clicks)}</strong><span>conversion des clics</span></div>
+        <div className="kpi"><strong>{pct(o.sms_clicks, o.sms_sent)}</strong><span>clic SMS ({o.sms_clicks} membre{o.sms_clicks > 1 ? "s" : ""} sur {o.sms_sent})</span></div>
+        <div className="kpi"><strong>{pct(o.buyers_from_sms, o.sms_clicks)}</strong><span>conversion des clics ({o.buyers_from_sms} acheteur{o.buyers_from_sms > 1 ? "s" : ""} sur {o.sms_clicks})</span></div>
         <div className="kpi"><strong>{sellTime(o)}</strong><span>délai de vente</span></div>
       </div>
 

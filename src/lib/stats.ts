@@ -2,6 +2,7 @@ export type OfferStat = {
   id: string; event_name: string; event_starts_at: string; category: string; price_cents: number; stock_initial: number;
   status: string; starts_at: string; ends_at: string; seats_sold: number; revenue_cents: number; orders_paid: number;
   sms_sent: number; sms_clicks: number; first_sms_at: string | null; last_sale_at: string | null;
+  buyers_from_sms: number; // membres qui ont payé après avoir cliqué le SMS de la vente
 };
 
 export function pct(a: number, b: number) {
