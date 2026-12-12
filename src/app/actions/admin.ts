@@ -1,0 +1,100 @@
+"use server";
+
+import { randomBytes } from "crypto";
+import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
+import { db, must } from "@/lib/db";
+import { requireOperator } from "@/lib/session";
+import { sendSms } from "@/lib/notify";
+import { parisLocalToDate } from "@/lib/format";
+
+type Res = { error?: string; ok?: string };
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
+
+/** F1 : un canal = un lien d'invitation (CE, entreprise ou fichier clients de l'agence). */
+export async function createChannel(_: Res, f: FormData): Promise<Res> {
+  await requireOperator();
+  const name = str(f, "name"), type = str(f, "type");
+  const audience = str(f, "audience_size");
+  if (!name || !["ce", "entreprise", "clients"].includes(type)) return { error: "Nom et type requis." };
+  must(await db.from("channels").insert({
+    name, type, audience_size: audience ? Number(audience) : null, invite_code: randomBytes(6).toString("base64url"),
+  }));
+  refresh();
+  return { ok: `Canal « ${name} » créé.` };
+}
+
+export async function createEvent(_: Res, f: FormData): Promise<Res> {
+  await requireOperator();
+  const name = str(f, "name"), sport = str(f, "sport"), venue = str(f, "venue"), city = str(f, "city"), starts = str(f, "starts_at");
+  if (!name || !sport || !venue || !city || !starts) return { error: "Tous les champs sont requis." };
+  must(await db.from("events").insert({ name, sport, venue, city, starts_at: parisLocalToDate(starts).toISOString(), nominative: f.get("nominative") === "on" }));
+  refresh();
+  return { ok: `Événement « ${name} » créé.` };
+}
+
+/** F4 : création d'une vente flash, en brouillon. */
+export async function createOffer(_: Res, f: FormData): Promise<Res> {
+  await requireOperator();
+  const price = Math.round(Number(str(f, "price").replace(",", ".")) * 100);
+  const stock = Number(str(f, "stock"));
+  const ends = str(f, "ends_at"), starts = str(f, "starts_at");
+  if (!str(f, "event_id") || !str(f, "category") || !ends) return { error: "Événement, catégorie et fin de vente sont requis." };
+  if (!(price > 0) || !Number.isInteger(stock) || stock < 1) return { error: "Prix et nombre de places doivent être positifs." };
+  const endsAt = parisLocalToDate(ends);
+  if (endsAt <= new Date()) return { error: "La fin de vente doit être dans le futur." };
+  const image = str(f, "image_url");
+  if (image && !/^https:\/\//.test(image)) return { error: "Le visuel doit être une URL https." };
+  const offer = must(await db.from("offers").insert({
+    event_id: str(f, "event_id"), category: str(f, "category"), description: str(f, "description") || null, image_url: image || null,
+    price_cents: price, stock_initial: stock, ends_at: endsAt.toISOString(),
+    ...(starts ? { starts_at: parisLocalToDate(starts).toISOString() } : {}),
+  }).select("id").single());
+  redirect(`/admin/ventes/${offer.id}`);
+}
+
+export async function setOfferStatus(f: FormData) {
+  await requireOperator();
+  const status = str(f, "status");
+  if (!["draft", "published", "closed"].includes(status)) return;
+  must(await db.from("offers").update({ status }).eq("id", str(f, "offer_id")));
+  refresh();
+}
+
+/** F5 : ciblage (préférences, consentement, plafond hebdo, canaux choisis) et envoi avec un lien personnel par membre. */
+export async function sendCampaign(_: Res, f: FormData): Promise<Res> {
+  await requireOperator();
+  const offerId = str(f, "offer_id"), text = str(f, "text");
+  const channels = f.getAll("channels").map(String);
+  if (!text.includes("{lien}")) return { error: "Le texte doit contenir {lien}." };
+  if (!/STOP/.test(text)) return { error: "Le texte doit contenir la mention STOP (obligatoire pour un SMS commercial)." };
+  const offer = must(await db.from("offers").select("status, ends_at").eq("id", offerId).single());
+  if (offer.status !== "published" || new Date(offer.ends_at) <= new Date()) return { error: "Publiez la vente avant d'envoyer l'alerte." };
+
+  const recipients = must(await db.rpc("campaign_recipients", { p_offer: offerId, p_channels: channels.length ? channels : null })) as { id: string; phone: string }[];
+  if (!recipients.length) return { error: "Aucun membre ne correspond (préférences, consentement, plafond hebdomadaire ou déjà alerté)." };
+  const campaign = must(await db.from("sms_campaigns").insert({ offer_id: offerId, text, channel_ids: channels.length ? channels : null }).select("id").single());
+  await sendSms(recipients.map((m) => {
+    const click_token = randomBytes(9).toString("base64url");
+    return { phone: m.phone, member_id: m.id, campaign_id: campaign.id, kind: "campaign" as const, click_token, body: text.replace("{lien}", `${APP_URL}/s/${click_token}`) };
+  }));
+  refresh();
+  return { ok: `${recipients.length} SMS envoyé(s).` };
+}
+
+export async function setDelivery(f: FormData) {
+  await requireOperator();
+  must(await db.from("orders").update({ delivery_status: f.get("issued") === "1" ? "issued" : "to_issue" }).eq("id", str(f, "order_id")));
+  refresh();
+}
+
+export async function saveSettings(_: Res, f: FormData): Promise<Res> {
+  await requireOperator();
+  const v = (k: string) => Number(str(f, k));
+  const s = { max_seats_per_member: v("max_seats_per_member"), hold_minutes: v("hold_minutes"), weekly_sms_cap: v("weekly_sms_cap") };
+  if (Object.values(s).some((n) => !Number.isInteger(n) || n < 1 || n > 60)) return { error: "Valeurs entières entre 1 et 60." };
+  must(await db.from("settings").update(s).eq("id", 1));
+  refresh();
+  return { ok: "Règles enregistrées." };
+}

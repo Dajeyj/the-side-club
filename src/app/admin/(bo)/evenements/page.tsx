@@ -1,0 +1,34 @@
+import { db, must } from "@/lib/db";
+import { ActionForm } from "@/components/ActionForm";
+import { createEvent } from "@/app/actions/admin";
+import { dateShort } from "@/lib/format";
+
+export default async function Events() {
+  const [events, sports, cities] = await Promise.all([
+    db.from("events").select("*, sports(label), cities(label)").order("starts_at", { ascending: false }).then(must),
+    db.from("sports").select("*").order("label").then(must),
+    db.from("cities").select("*").order("label").then(must),
+  ]);
+  return (
+    <>
+      <h1>Événements</h1>
+      <div className="table-wrap" style={{ marginBottom: 40 }}><table>
+        <thead><tr><th>Événement</th><th>Date</th><th>Sport</th><th>Lieu</th><th>Billets</th></tr></thead>
+        <tbody>{events.map((e) => (
+          <tr key={e.id}><td>{e.name}</td><td>{dateShort(e.starts_at)}</td><td>{e.sports.label}</td><td>{e.venue}, {e.cities.label}</td><td>{e.nominative ? "Nominatifs" : "Libres"}</td></tr>
+        ))}</tbody>
+      </table></div>
+      <div className="card" style={{ maxWidth: 560 }}>
+        <h3>Nouvel événement</h3>
+        <ActionForm action={createEvent} submit="Créer l'événement">
+          <label className="field"><span>Nom (ex. Stade Toulousain – Racing 92)</span><input type="text" name="name" required /></label>
+          <label className="field"><span>Sport</span><select name="sport">{sports.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+          <label className="field"><span>Lieu</span><input type="text" name="venue" required /></label>
+          <label className="field"><span>Ville</span><select name="city">{cities.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+          <label className="field"><span>Date et heure (heure de Paris)</span><input type="datetime-local" name="starts_at" required /></label>
+          <label className="check"><input type="checkbox" name="nominative" defaultChecked /><span>Billets nominatifs (nom de chaque porteur demandé à l&apos;achat)</span></label>
+        </ActionForm>
+      </div>
+    </>
+  );
+}

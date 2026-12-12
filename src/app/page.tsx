@@ -1,67 +1,31 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { Topbar } from "@/components/Topbar";
+import { getMember } from "@/lib/session";
 
-export default function Home() {
+export default async function Home() {
+  const member = await getMember();
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
+    <div className="shell">
+      <Topbar links={member ? [["/ventes", "Ventes en cours"], ["/compte", "Mon compte"]] : [["/connexion", "Se connecter"]]} />
+      <main>
+        <div className="hero">
+          <p className="eyebrow">Club privé · sur invitation</p>
+          <h1>Les meilleures places, au dernier moment.</h1>
           <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+            Matchs, tournois, grands prix : quand des places premium se libèrent dans les jours qui précèdent l&apos;événement,
+            les membres sont prévenus par SMS. Quelques heures pour en profiter, avant tout le monde.
           </p>
+          <div className="row">
+            {member
+              ? <Link className="btn" href="/ventes">Voir les ventes en cours</Link>
+              : <Link className="btn" href="/connexion">Je suis membre</Link>}
+          </div>
+          {!member && <p className="small muted" style={{ marginTop: 20 }}>Pas encore membre ? L&apos;adhésion se fait par le lien d&apos;invitation de votre CE ou de l&apos;agence.</p>}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="grid" style={{ marginTop: 40 }}>
+          <div className="card"><h3>1. Vos envies</h3><p className="muted">Choisissez vos sports, vos événements et vos villes. Vous ne recevez que ce qui vous intéresse.</p></div>
+          <div className="card"><h3>2. Une alerte</h3><p className="muted">Un SMS 24 à 72 h avant l&apos;événement, quand des places se libèrent. Jamais plus de quelques-uns par semaine.</p></div>
+          <div className="card"><h3>3. Quelques minutes</h3><p className="muted">Premier arrivé, premier servi : vous choisissez vos places, payez par carte, c&apos;est réglé.</p></div>
         </div>
       </main>
     </div>

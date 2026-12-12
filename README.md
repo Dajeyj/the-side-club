@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Side Club — MVP
 
-## Getting Started
+Club privé de places de dernière minute : les membres, invités par leur CE ou l'agence, reçoivent un SMS quand une vente flash correspond à leurs préférences, et achètent en quelques minutes.
 
-First, run the development server:
+Spécification : « Club dernière minute – MVP : produit et specs » (Claude Docs).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Démarrer
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. `npm install`
+2. Renseigner `.env.local` (modèle : `.env.example`). Indispensable : `SUPABASE_SECRET_KEY`
+   (Supabase > projet *the-side-club* > Project Settings > API Keys > Secret keys).
+3. Créer un compte opérateur :
+   `node --env-file=.env.local scripts/create-operator.mjs vous@agence.fr "mot-de-passe-long"`
+4. `npm run dev` puis http://localhost:3000/admin/connexion
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Parcours
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Opérateur** (`/admin`) : créer un canal (lien d'invitation), un événement, une vente ; publier ; envoyer l'alerte SMS ; suivre les commandes, marquer les billets émis, exporter en CSV ; tableau de bord du pilote ; règles (places max, durée de réservation, plafond SMS).
+- **Membre** : `/rejoindre/<code>` → code SMS → préférences → `/ventes` → achat → confirmation ; `/compte` pour l'historique et la désinscription.
 
-## Learn More
+## Ce qui est simulé
 
-To learn more about Next.js, take a look at the following resources:
+| Brique | État | Pour brancher |
+| --- | --- | --- |
+| SMS | Journalisés (console + `/admin/sms`) ; en dev, le code de connexion s'affiche à l'écran | `src/lib/notify.ts` : appeler Brevo/Twilio, passer `SMS_MOCK` à `false` |
+| E-mail | Console | `src/lib/notify.ts` : Brevo ou Resend |
+| Paiement | Page `/paiement-test` tant que `STRIPE_SECRET_KEY` est vide | Clés Stripe + webhook `checkout.session.completed` → `/api/stripe/webhook` |
+| Réponse STOP | `POST /api/sms/inbound?key=SMS_WEBHOOK_SECRET` avec `{ from, text }` | Adapter au format du fournisseur |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Base de données
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Supabase (Paris), schéma dans `supabase/migrations/`. Tout l'accès passe par le serveur avec la clé secrète ; RLS est activée sans politique, donc la clé publique n'ouvre rien.
+La réservation des places est atomique (`reserve_seats` verrouille la ligne de la vente) : une commande en attente non expirée *est* la réservation, aucune tâche de nettoyage n'est nécessaire.
