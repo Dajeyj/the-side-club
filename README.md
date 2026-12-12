@@ -22,10 +22,14 @@ Spécification : « Club dernière minute – MVP : produit et specs » (Claude 
 
 | Brique | État | Pour brancher |
 | --- | --- | --- |
-| SMS | Journalisés (console + `/admin/sms`) ; en dev, le code de connexion s'affiche à l'écran | `src/lib/notify.ts` : appeler Brevo/Twilio, passer `SMS_MOCK` à `false` |
-| E-mail | Console | `src/lib/notify.ts` : Brevo ou Resend |
+| SMS | Brevo dès que `BREVO_API_KEY` est renseignée ; sinon journalisés (console + `/admin/sms`) et, en dev, code de connexion affiché à l'écran | Clé API Brevo + crédits SMS |
+| E-mail | Brevo si `BREVO_API_KEY` et `BREVO_SENDER_EMAIL` (expéditeur validé) ; sinon console | Valider l'expéditeur dans Brevo |
 | Paiement | Page `/paiement-test` tant que `STRIPE_SECRET_KEY` est vide | Clés Stripe + webhook `checkout.session.completed` → `/api/stripe/webhook` |
-| Réponse STOP | `POST /api/sms/inbound?key=SMS_WEBHOOK_SECRET` avec `{ from, text }` | Adapter au format du fournisseur |
+| Réponse STOP | Webhook Brevo envoyé à `/api/sms/inbound?key=SMS_WEBHOOK_SECRET` | `SMS_WEBHOOK_SECRET` + app déployée sur une URL publique |
+
+Les SMS sont convertis à l'alphabet SMS standard (« – » → « - », « ê » → « e »…) pour rester à 160 caractères par SMS. Les alertes contiennent `STOP au [STOP_CODE]`, que Brevo remplace par son numéro de désinscription ; elles ne partent que du lundi au samedi, 8 h–20 h.
+
+Tests : `npm test`.
 
 ## Base de données
 

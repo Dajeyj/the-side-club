@@ -19,7 +19,7 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
     db.rpc("campaign_recipients", { p_offer: id, p_channels: null }).select("id").then(must) as Promise<{ id: string }[]>,
   ]);
   const live = o.status === "published" && new Date(o.ends_at) > new Date();
-  const defaultText = `The Side Club : ${o.event_name} le ${dateShort(o.event_starts_at)}, places réservées aux membres : {lien} STOP au numéro court`;
+  const defaultText = `The Side Club : ${o.event_name} le ${dateShort(o.event_starts_at)}, places réservées aux membres : {lien} STOP au [STOP_CODE]`;
 
   return (
     <>
@@ -46,11 +46,11 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
         <div className="card">
           <h3>Envoyer l&apos;alerte SMS</h3>
           <p className="muted small">{audience.length} membre(s) ciblable(s) tous canaux confondus : préférences correspondantes, consentement actif, plafond hebdomadaire non atteint, pas encore alertés pour cette vente.</p>
-          {!isAllowedSmsTime() && <p className="notice">Hors plage d&apos;envoi recommandée pour un SMS commercial (lundi–samedi, 8 h–20 h).</p>}
+          {!isAllowedSmsTime() && <p className="notice">Hors plage d&apos;envoi des SMS commerciaux (lundi–samedi, 8 h–20 h) : l&apos;envoi sera refusé.</p>}
           {live ? (
             <ActionForm action={sendCampaign} submit="Valider et envoyer">
               <input type="hidden" name="offer_id" value={id} />
-              <label className="field"><span>Texte du SMS ({"{lien}"} = lien personnel du membre, environ 45 caractères ; au-delà de 160 caractères au total, le SMS est facturé double)</span><textarea name="text" defaultValue={defaultText} required /></label>
+              <label className="field"><span>Texte du SMS ({"{lien}"} = lien personnel du membre, environ 45 caractères ; [STOP_CODE] = numéro de désinscription ; au-delà de 160 caractères au total, le SMS est facturé double)</span><textarea name="text" defaultValue={defaultText} required /></label>
               <fieldset className="chips"><legend style={{ fontSize: "1rem", fontFamily: "inherit" }} className="muted">Canaux ciblés (aucun coché = tous)</legend>
                 {channels.map((c) => <label className="chip" key={c.id}><input type="checkbox" name="channels" value={c.id} /><span>{c.name}</span></label>)}
               </fieldset>

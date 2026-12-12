@@ -6,7 +6,7 @@ import { refresh } from "next/cache";
 import { db, must } from "@/lib/db";
 import { requireOperator } from "@/lib/session";
 import { sendSms } from "@/lib/notify";
-import { parisLocalToDate } from "@/lib/format";
+import { isAllowedSmsTime, parisLocalToDate } from "@/lib/format";
 
 type Res = { error?: string; ok?: string };
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -68,7 +68,8 @@ export async function sendCampaign(_: Res, f: FormData): Promise<Res> {
   const offerId = str(f, "offer_id"), text = str(f, "text");
   const channels = f.getAll("channels").map(String);
   if (!text.includes("{lien}")) return { error: "Le texte doit contenir {lien}." };
-  if (!/STOP/.test(text)) return { error: "Le texte doit contenir la mention STOP (obligatoire pour un SMS commercial)." };
+  if (!text.includes("[STOP_CODE]")) return { error: "Le texte doit contenir « STOP au [STOP_CODE] » : Brevo y insère le numéro de désinscription (obligatoire)." };
+  if (!isAllowedSmsTime()) return { error: "Envoi impossible maintenant : les SMS commerciaux partent du lundi au samedi, de 8 h à 20 h (hors jours fériés)." };
   const offer = must(await db.from("offers").select("status, ends_at").eq("id", offerId).single());
   if (offer.status !== "published" || new Date(offer.ends_at) <= new Date()) return { error: "Publiez la vente avant d'envoyer l'alerte." };
 
@@ -80,7 +81,8 @@ export async function sendCampaign(_: Res, f: FormData): Promise<Res> {
     return { phone: m.phone, member_id: m.id, campaign_id: campaign.id, kind: "campaign" as const, click_token, body: text.replace("{lien}", `${APP_URL}/s/${click_token}`) };
   }));
   refresh();
-  return { ok: `${recipients.length} SMS envoyé(s).` };
+  const { count: failed } = await db.from("sms_messages").select("id", { count: "exact", head: true }).eq("campaign_id", campaign.id).eq("status", "failed");
+  return failed ? { error: `${recipients.length - failed} SMS envoyé(s), ${failed} en échec : voir le journal des SMS.` } : { ok: `${recipients.length} SMS envoyé(s).` };
 }
 
 export async function setDelivery(f: FormData) {

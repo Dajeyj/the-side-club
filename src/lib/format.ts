@@ -25,8 +25,22 @@ export function normalizePhone(raw: string): string | null {
   return /^\+\d{8,15}$/.test(p) ? p : null;
 }
 
-/** Paris : SMS commerciaux tolérés lun–sam 8h–20h (hors jours fériés, non vérifiés ici). */
+/** Paris : SMS commerciaux lun–sam 8h–20h (Brevo refuse aussi 22h–8h, dimanche et jours fériés, non vérifiés ici). */
 export function isAllowedSmsTime(now = new Date()): boolean {
   const p = new Date(now.toLocaleString("en-US", { timeZone: TZ }));
   return p.getDay() !== 0 && p.getHours() >= 8 && p.getHours() < 20;
+}
+
+// Alphabet SMS standard (GSM 03.38) : hors de ces caractères, le SMS passe en Unicode, limité à 70 caractères, donc facturé 2 à 3 fois.
+const GSM = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà" + "^{}\\[~]|€"; // 2e partie : table étendue (compte double)
+const SWAP: Record<string, string> = { "–": "-", "—": "-", "’": "'", "‘": "'", "“": '"', "”": '"', "…": "...", " ": " ", " ": " ", "œ": "oe", "Œ": "OE" };
+
+/** Remplace les caractères hors alphabet SMS (ê, ç, –, ’…) par leur équivalent le plus proche. */
+export function toGsm(text: string): string {
+  return [...text].map((c) => {
+    if (GSM.includes(c)) return c;
+    if (SWAP[c]) return SWAP[c];
+    const base = c.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    return [...base].every((b) => GSM.includes(b)) ? base : "?";
+  }).join("");
 }
