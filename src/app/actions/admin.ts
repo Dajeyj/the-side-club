@@ -6,6 +6,8 @@ import { refresh } from "next/cache";
 import { db, must } from "@/lib/db";
 import { requireOperator } from "@/lib/session";
 import { sendSms } from "@/lib/notify";
+import { hashPassword } from "@/lib/password";
+import { refundOrder } from "@/lib/orders";
 import { isAllowedSmsTime, parisLocalToDate } from "@/lib/format";
 
 type Res = { error?: string; ok?: string };
@@ -58,7 +60,8 @@ export async function setOfferStatus(f: FormData) {
   await requireOperator();
   const status = str(f, "status");
   if (!["draft", "published", "closed"].includes(status)) return;
-  must(await db.from("offers").update({ status }).eq("id", str(f, "offer_id")));
+  // Une vente annulée a été remboursée : elle ne peut plus être republiée.
+  must(await db.from("offers").update({ status }).eq("id", str(f, "offer_id")).neq("status", "cancelled"));
   refresh();
 }
 
@@ -69,7 +72,7 @@ export async function sendCampaign(_: Res, f: FormData): Promise<Res> {
   const channels = f.getAll("channels").map(String);
   if (!text.includes("{lien}")) return { error: "Le texte doit contenir {lien}." };
   if (!text.includes("[STOP_CODE]")) return { error: "Le texte doit contenir « STOP au [STOP_CODE] » : Brevo y insère le numéro de désinscription (obligatoire)." };
-  if (!isAllowedSmsTime()) return { error: "Envoi impossible maintenant : les SMS commerciaux partent du lundi au samedi, de 8 h à 20 h (hors jours fériés)." };
+  if (!isAllowedSmsTime()) return { error: "Envoi impossible maintenant : les SMS commerciaux partent du lundi au samedi, de 8 h à 20 h, hors jours fériés." };
   const offer = must(await db.from("offers").select("status, ends_at").eq("id", offerId).single());
   if (offer.status !== "published" || new Date(offer.ends_at) <= new Date()) return { error: "Publiez la vente avant d'envoyer l'alerte." };
 
@@ -99,4 +102,50 @@ export async function saveSettings(_: Res, f: FormData): Promise<Res> {
   must(await db.from("settings").update(s).eq("id", 1));
   refresh();
   return { ok: "Règles enregistrées." };
+}
+
+export async function refundOne(f: FormData) {
+  await requireOperator();
+  await refundOrder(str(f, "order_id"), "manual");
+  refresh();
+}
+
+/** Événement annulé : la vente passe en « annulée » (plus d'achat possible) et chaque commande payée est remboursée. */
+export async function cancelOffer(_: Res, f: FormData): Promise<Res> {
+  await requireOperator();
+  if (f.get("confirm") !== "on") return { error: "Cochez la case pour confirmer : l'annulation rembourse tous les acheteurs et ne peut pas être défaite." };
+  const offerId = str(f, "offer_id");
+  must(await db.from("offers").update({ status: "cancelled" }).eq("id", offerId));
+  const paid = must(await db.from("orders").select("id").eq("offer_id", offerId).eq("status", "paid"));
+  let done = 0;
+  const failed: string[] = [];
+  for (const o of paid) {
+    try { if (await refundOrder(o.id, "event_cancelled")) done++; } catch { failed.push(o.id.slice(0, 8)); }
+  }
+  refresh();
+  return failed.length
+    ? { error: `Vente annulée. ${done} commande(s) remboursée(s), ${failed.length} en échec (${failed.join(", ")}) : relancez l'annulation ou remboursez-les dans Stripe.` }
+    : { ok: `Vente annulée. ${done} commande(s) remboursée(s), acheteurs prévenus par SMS et e-mail.` };
+}
+
+export async function createOperator(_: Res, f: FormData): Promise<Res> {
+  await requireOperator();
+  const email = str(f, "email").toLowerCase();
+  const password = String(f.get("password") ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "E-mail invalide." };
+  if (password.length < 10) return { error: "Mot de passe de 10 caractères minimum." };
+  const { error } = await db.from("operators").insert({ email, password_hash: await hashPassword(password) });
+  if (error) return { error: error.code === "23505" ? "Cet e-mail a déjà un compte." : error.message };
+  refresh();
+  return { ok: `Compte créé pour ${email}. Transmettez-lui son mot de passe par un autre canal que l'e-mail.` };
+}
+
+export async function removeOperator(f: FormData) {
+  const me = await requireOperator();
+  const id = str(f, "operator_id");
+  const { count } = await db.from("operators").select("id", { count: "exact", head: true });
+  // Ni soi-même ni le dernier compte : le back-office doit rester accessible.
+  if (id === me.id || (count ?? 0) <= 1) return;
+  must(await db.from("operators").delete().eq("id", id));
+  refresh();
 }

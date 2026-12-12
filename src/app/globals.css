@@ -169,6 +169,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .seats-legend .l-mine { background: var(--pitch); border-color: var(--pitch); }
 
 /* Back-office et tableaux */
+.confirm summary { list-style: none; cursor: pointer; white-space: nowrap; }
+.confirm summary::-webkit-details-marker { display: none; }
+.confirm[open] summary { margin-bottom: 8px; }
 .card { border-top: 1px solid var(--ink); padding: 24px 0; }
 .grid { display: grid; gap: 32px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .table-wrap { overflow-x: auto; border-top: 1px solid var(--ink); }

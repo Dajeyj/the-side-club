@@ -25,10 +25,22 @@ export function normalizePhone(raw: string): string | null {
   return /^\+\d{8,15}$/.test(p) ? p : null;
 }
 
-/** Paris : SMS commerciaux lun–sam 8h–20h (Brevo refuse aussi 22h–8h, dimanche et jours fériés, non vérifiés ici). */
+/** Jours fériés nationaux français de l'année, au format AAAA-MM-JJ (Pâques par l'algorithme de Meeus). */
+export function frenchHolidays(year: number): Set<string> {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const easter = Date.UTC(year, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  const shift = (days: number) => new Date(easter + days * 864e5).toISOString().slice(0, 10);
+  const fixed = ["01-01", "05-01", "05-08", "07-14", "08-15", "11-01", "11-11", "12-25"].map((md) => `${year}-${md}`);
+  return new Set([...fixed, shift(1), shift(39), shift(50)]); // lundi de Pâques, Ascension, lundi de Pentecôte
+}
+
+/** Paris : SMS commerciaux du lundi au samedi, 8h–20h, hors jours fériés (Brevo les refuse aussi). */
 export function isAllowedSmsTime(now = new Date()): boolean {
   const p = new Date(now.toLocaleString("en-US", { timeZone: TZ }));
-  return p.getDay() !== 0 && p.getHours() >= 8 && p.getHours() < 20;
+  const ymd = `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, "0")}-${String(p.getDate()).padStart(2, "0")}`;
+  return p.getDay() !== 0 && p.getHours() >= 8 && p.getHours() < 20 && !frenchHolidays(p.getFullYear()).has(ymd);
 }
 
 // Alphabet SMS standard (GSM 03.38) : hors de ces caractères, le SMS passe en Unicode, limité à 70 caractères, donc facturé 2 à 3 fois.

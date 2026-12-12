@@ -48,7 +48,7 @@ export async function finalizeOrder(orderId: string, paymentIntent: string | nul
   if (result === "oversold") {
     if (stripe && paymentIntent) await stripe.refunds.create({ payment_intent: paymentIntent });
     await sendSms([{ phone: o.members.phone, member_id: o.member_id, kind: "confirmation",
-      body: `The Side Club : désolé, les places pour ${ev.name} sont parties pendant votre paiement. Vous êtes intégralement remboursé.` }]);
+      body: `The Side Club : désolé, la vente pour ${ev.name} s'est terminée pendant votre paiement. Remboursement intégral sur votre carte.` }]);
     return result;
   }
   const line = `${o.quantity} place(s) ${o.offers.category} – ${ev.name}, ${dateLong(ev.starts_at)}`;
@@ -57,4 +57,24 @@ export async function finalizeOrder(orderId: string, paymentIntent: string | nul
   await sendEmail(o.members.email, "Votre commande The Side Club est confirmée",
     `Bonjour ${o.members.first_name},\n\n${line} – ${ev.venue}.\nMontant réglé : ${euros(o.amount_cents)}.\n\nVos billets vous seront envoyés par l'agence avant l'événement.\nCommande : ${APP_URL}/commandes/${o.id}`);
   return result;
+}
+
+/** Rembourse une commande payée (carte via Stripe) et prévient le membre. Idempotent : ne rembourse qu'une fois. */
+export async function refundOrder(orderId: string, reason: "event_cancelled" | "manual"): Promise<boolean> {
+  // Le passage paid → refunded sert de verrou : un double clic ne rembourse pas deux fois.
+  const { data: claimed } = await db.from("orders").update({ status: "refunded" }).eq("id", orderId).eq("status", "paid").select(ORDER_SELECT).maybeSingle();
+  if (!claimed) return false;
+  try {
+    if (stripe && claimed.stripe_payment_intent) await stripe.refunds.create({ payment_intent: claimed.stripe_payment_intent });
+  } catch (e) {
+    await db.from("orders").update({ status: "paid" }).eq("id", orderId);
+    throw e;
+  }
+  const ev = claimed.offers.events;
+  const why = reason === "event_cancelled" ? `${ev.name} est annulé` : `votre commande pour ${ev.name} est annulée`;
+  await sendSms([{ phone: claimed.members.phone, member_id: claimed.member_id, kind: "confirmation",
+    body: `The Side Club : ${why}. Remboursement de ${euros(claimed.amount_cents)} sur votre carte, visible sous quelques jours.` }]);
+  await sendEmail(claimed.members.email, "Votre commande The Side Club est remboursée",
+    `Bonjour ${claimed.members.first_name},\n\n${why.charAt(0).toUpperCase() + why.slice(1)}. Le remboursement de ${euros(claimed.amount_cents)} a été émis sur votre carte ; il apparaît sous quelques jours selon votre banque.\n\nCommande : ${APP_URL}/commandes/${claimed.id}`);
+  return true;
 }

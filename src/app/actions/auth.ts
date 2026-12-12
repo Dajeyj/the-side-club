@@ -69,9 +69,17 @@ export async function logout() {
 
 export async function operatorLogin(_: { error?: string }, f: FormData): Promise<{ error?: string }> {
   const email = String(f.get("email") ?? "").trim().toLowerCase();
+  // 5 échecs par adresse sur 15 minutes, puis blocage : rend les essais de mots de passe en série inutiles.
+  const since = new Date(Date.now() - 15 * 60_000).toISOString();
+  const { count } = await db.from("operator_login_failures").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", since);
+  if ((count ?? 0) >= 5) return { error: "Trop de tentatives. Réessayez dans 15 minutes." };
+
   const { data: op } = await db.from("operators").select("id, password_hash").eq("email", email).maybeSingle();
-  // shortcut: pas de limitation des tentatives ; à ajouter si le back-office est exposé publiquement au-delà du pilote.
-  if (!op || !(await verifyPassword(String(f.get("password") ?? ""), op.password_hash))) return { error: "Identifiants incorrects." };
+  if (!op || !(await verifyPassword(String(f.get("password") ?? ""), op.password_hash))) {
+    await db.from("operator_login_failures").insert({ email });
+    return { error: "Identifiants incorrects." };
+  }
+  await db.from("operator_login_failures").delete().eq("email", email);
   await setSigned("operator", { id: op.id }, 60 * 60 * 12);
   redirect("/admin");
 }

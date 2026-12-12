@@ -18,7 +18,7 @@ export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
     db.from("orders").select("quantity, status, expires_at").eq("offer_id", id).eq("member_id", member.id).in("status", ["paid", "pending"]).then(must),
   ]);
   const alreadyMine = mine.filter((o) => o.status === "paid" || new Date(o.expires_at) > new Date()).reduce((a, o) => a + o.quantity, 0);
-  const closed = offer.status === "closed" || new Date(offer.ends_at) < new Date() || new Date(offer.starts_at) > new Date();
+  const closed = offer.status === "closed" || offer.status === "cancelled" || new Date(offer.ends_at) < new Date() || new Date(offer.starts_at) > new Date();
   const ev = offer.events;
 
   return (
@@ -39,7 +39,7 @@ export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
         <div className="panel">
           <p className="price">{euros(offer.price_cents)} <span className="small muted" style={{ fontFamily: "var(--sans)" }}>la place</span></p>
           {closed
-            ? <p className="muted">Cette vente est terminée.</p>
+            ? <p className="muted">{offer.status === "cancelled" ? "Cet événement est annulé. Les acheteurs ont été remboursés." : "Cette vente est terminée."}</p>
             : <OfferLive offerId={id} endsAt={offer.ends_at} total={offer.stock_initial} initialLeft={left} maxPerMember={settings.max_seats_per_member} alreadyMine={alreadyMine} nominative={ev.nominative} />}
         </div>
       </div>

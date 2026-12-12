@@ -44,7 +44,9 @@ https://theside.club/compte : historique des achats, modification des préféren
 ## 2. Côté agence (back-office)
 
 ### Accès
-https://theside.club/admin/connexion. Les comptes opérateurs se créent en ligne de commande, depuis le dossier du projet :
+https://theside.club/admin/connexion. Après 5 mots de passe erronés en 15 minutes, l'adresse est bloquée 15 minutes.
+
+Les opérateurs se gèrent dans l'onglet **Opérateurs** : ajouter un compte avec un mot de passe initial (à transmettre par un autre canal que l'e-mail), retirer un accès. On ne peut retirer ni son propre compte ni le dernier. Le tout premier compte, ou un mot de passe oublié, se règle en ligne de commande depuis le dossier du projet :
 
 ```powershell
 node --env-file=.env.local scripts/create-operator.mjs prenom@agence.fr "un-mot-de-passe-de-10-caracteres-ou-plus"
@@ -62,6 +64,7 @@ La même commande réinitialise le mot de passe d'un compte existant.
 | **Canaux** | Un lien d'invitation par CE, entreprise ou fichier client, avec son audience |
 | **SMS** | Le journal de tous les SMS envoyés et leur statut (envoyé, échec) |
 | **Règles** | Places max par membre, durée de réservation, plafond de SMS par semaine |
+| **Opérateurs** | Les comptes de l'agence qui ont accès au back-office |
 
 ### Déroulé d'une vente
 
@@ -81,7 +84,7 @@ La même commande réinitialise le mot de passe d'un compte existant.
    - qui n'ont pas déjà été alertés pour cette vente,
    - optionnellement limités à certains canaux (aucun coché = tous).
 
-   Le texte est modifiable. Il doit contenir `{lien}` (remplacé par le lien personnel de chaque membre) et `STOP au [STOP_CODE]` (remplacé par Brevo par son numéro de désinscription, obligatoire pour un SMS commercial). Au-delà de 160 caractères, le SMS est facturé double. L'envoi est **bloqué hors du lundi au samedi, 8 h–20 h** (Brevo refuse aussi les jours fériés : ces SMS apparaissent en échec dans le journal).
+   Le texte est modifiable. Il doit contenir `{lien}` (remplacé par le lien personnel de chaque membre) et `STOP au [STOP_CODE]` (remplacé par Brevo par son numéro de désinscription, obligatoire pour un SMS commercial). Au-delà de 160 caractères, le SMS est facturé double. L'envoi est **bloqué hors du lundi au samedi, 8 h–20 h, et les jours fériés nationaux**.
 6. **Suivre** : places vendues, disponibles, chiffre d'affaires, clics, conversion, délai de vente, puis la liste des commandes payées avec les porteurs.
 7. **Émettre les billets** : *Exporter (CSV)* donne une ligne par billet (porteur, acheteur, mobile, e-mail, montant), lisible directement dans Excel. Une fois les billets envoyés par l'outil de l'agence, *Marquer émis* sur chaque commande.
 8. **Clôturer** : la vente se ferme seule à l'heure de fin ou quand tout est vendu ; *Clôturer maintenant* l'arrête plus tôt.
@@ -98,8 +101,9 @@ La même commande réinitialise le mot de passe d'un compte existant.
 | Revenu récupéré | Chiffre d'affaires des commandes payées |
 | Désinscription à 48 h | Membres désinscrits dans les 48 h suivant un envoi ÷ SMS envoyés (indicateur de garde) |
 
-### Annulation d'un événement
-Pas encore automatisée : rembourser depuis le Dashboard Stripe (commande → paiement → Rembourser), puis prévenir les acheteurs.
+### Rembourser
+- **Une commande** : dans la liste des commandes de la vente, *Rembourser* puis *Confirmer le remboursement*. La carte est remboursée via Stripe, l'acheteur est prévenu par SMS et e-mail.
+- **Un événement annulé** : en bas de la page de la vente, *Événement annulé ?* Cocher la confirmation puis *Annuler la vente et rembourser*. La vente passe en « annulée » (elle ne peut plus être republiée), chaque commande payée est remboursée et chaque acheteur prévenu. Un paiement en cours à ce moment-là est remboursé automatiquement à son arrivée.
 
 ---
 

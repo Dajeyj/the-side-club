@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db, must } from "@/lib/db";
 import { ActionForm } from "@/components/ActionForm";
-import { sendCampaign, setDelivery, setOfferStatus } from "@/app/actions/admin";
+import { cancelOffer, refundOne, sendCampaign, setDelivery, setOfferStatus } from "@/app/actions/admin";
 import { dateLong, dateShort, euros, isAllowedSmsTime } from "@/lib/format";
 import { seatsLeft } from "@/lib/offers";
 import { pct, sellTime, STATUS_LABEL, type OfferStat } from "@/lib/stats";
@@ -15,7 +15,7 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
     seatsLeft(id),
     db.from("channels").select("id, name").order("name").then(must),
     db.from("campaign_stats").select("*").eq("offer_id", id).order("sent_at", { ascending: false }).then(must),
-    db.from("orders").select("*, members(first_name, last_name, phone), ticket_holders(full_name)").eq("offer_id", id).eq("status", "paid").order("paid_at").then(must),
+    db.from("orders").select("*, members(first_name, last_name, phone), ticket_holders(full_name)").eq("offer_id", id).in("status", ["paid", "refunded"]).order("paid_at").then(must),
     db.rpc("campaign_recipients", { p_offer: id, p_channels: null }).select("id").then(must) as Promise<{ id: string }[]>,
   ]);
   const live = o.status === "published" && new Date(o.ends_at) > new Date();
@@ -28,9 +28,9 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
       <p className="muted">Événement le {dateLong(o.event_starts_at)}. Vente jusqu&apos;au {dateLong(o.ends_at)}, {euros(o.price_cents)} la place.</p>
 
       <div className="row" style={{ margin: "20px 0 32px" }}>
-        {o.status !== "published" && <StatusButton id={id} status="published" label="Publier la vente" primary />}
+        {(o.status === "draft" || o.status === "closed") && <StatusButton id={id} status="published" label="Publier la vente" primary />}
         {o.status === "published" && <StatusButton id={id} status="closed" label="Clôturer maintenant" />}
-        {o.status !== "published" && <Link className="btn btn-ghost" href={`/ventes/${id}`}>Aperçu membre</Link>}
+        {o.status === "draft" && <Link className="btn btn-ghost" href={`/ventes/${id}`}>Aperçu membre</Link>}
       </div>
 
       <div className="kpis">
@@ -46,7 +46,7 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
         <div className="card">
           <h3>Envoyer l&apos;alerte SMS</h3>
           <p className="muted small">{audience.length} membre(s) ciblable(s) tous canaux confondus : préférences correspondantes, consentement actif, plafond hebdomadaire non atteint, pas encore alertés pour cette vente.</p>
-          {!isAllowedSmsTime() && <p className="notice">Hors plage d&apos;envoi des SMS commerciaux (lundi–samedi, 8 h–20 h) : l&apos;envoi sera refusé.</p>}
+          {!isAllowedSmsTime() && <p className="notice">Hors plage d&apos;envoi des SMS commerciaux (lundi–samedi, 8 h–20 h, hors jours fériés) : l&apos;envoi sera refusé.</p>}
           {live ? (
             <ActionForm action={sendCampaign} submit="Valider et envoyer">
               <input type="hidden" name="offer_id" value={id} />
@@ -55,7 +55,7 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
                 {channels.map((c) => <label className="chip" key={c.id}><input type="checkbox" name="channels" value={c.id} /><span>{c.name}</span></label>)}
               </fieldset>
             </ActionForm>
-          ) : <p className="muted">Publiez la vente pour envoyer une alerte.</p>}
+          ) : <p className="muted">{o.status === "cancelled" ? "Vente annulée : plus aucun envoi possible." : "Publiez la vente pour envoyer une alerte."}</p>}
         </div>
         <div>
           <h3>Envois</h3>
@@ -71,10 +71,10 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
       </section>
 
       <section>
-        <div className="row between"><h2>Commandes payées</h2><a className="btn btn-ghost btn-small" href={`/admin/ventes/${id}/export`}>Exporter (CSV)</a></div>
+        <div className="row between"><h2>Commandes</h2><a className="btn btn-ghost btn-small" href={`/admin/ventes/${id}/export`}>Exporter (CSV)</a></div>
         {orders.length === 0 ? <p className="muted">Aucune commande.</p> : (
           <div className="table-wrap"><table>
-            <thead><tr><th>Payée le</th><th>Acheteur</th><th>Porteurs</th><th className="num">Places</th><th className="num">Montant</th><th>Billets</th></tr></thead>
+            <thead><tr><th>Payée le</th><th>Acheteur</th><th>Porteurs</th><th className="num">Places</th><th className="num">Montant</th><th>Billets</th><th /></tr></thead>
             <tbody>{orders.map((r) => (
               <tr key={r.id}>
                 <td>{dateShort(r.paid_at)}</td>
@@ -82,18 +82,39 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
                 <td>{r.ticket_holders.map((h: { full_name: string }) => h.full_name).join(", ") || "—"}</td>
                 <td className="num">{r.quantity}</td>
                 <td className="num">{euros(r.amount_cents)}</td>
+                {r.status === "refunded" ? <td colSpan={2} className="muted">Remboursée</td> : <>
                 <td>
                   <form action={setDelivery}>
                     <input type="hidden" name="order_id" value={r.id} />
                     <input type="hidden" name="issued" value={r.delivery_status === "issued" ? "0" : "1"} />
-                    <button className={`btn btn-small ${r.delivery_status === "issued" ? "btn-ghost" : ""}`}>{r.delivery_status === "issued" ? "Émis ✓" : "Marquer émis"}</button>
+                    <button className={`btn btn-small ${r.delivery_status === "issued" ? "btn-ghost" : ""}`}>{r.delivery_status === "issued" ? "Billets émis" : "Marquer émis"}</button>
                   </form>
                 </td>
+                <td>
+                  <details className="confirm">
+                    <summary className="linkish">Rembourser</summary>
+                    <form action={refundOne}>
+                      <input type="hidden" name="order_id" value={r.id} />
+                      <button className="btn btn-small btn-ghost">Confirmer le remboursement de {euros(r.amount_cents)}</button>
+                    </form>
+                  </details>
+                </td></>}
               </tr>
             ))}</tbody>
           </table></div>
         )}
       </section>
+
+      {o.status !== "cancelled" ? (
+        <section style={{ maxWidth: 560 }}>
+          <h2>Événement annulé ?</h2>
+          <p className="muted">L&apos;annulation ferme la vente, rembourse chaque commande payée sur la carte de l&apos;acheteur et le prévient par SMS et e-mail. Un paiement en cours à ce moment-là est remboursé automatiquement.</p>
+          <ActionForm action={cancelOffer} submit="Annuler la vente et rembourser">
+            <input type="hidden" name="offer_id" value={id} />
+            <label className="check"><input type="checkbox" name="confirm" /><span>Je confirme : {o.orders_paid} commande(s) seront remboursées, pour {euros(o.revenue_cents)}. Cette action ne peut pas être défaite.</span></label>
+          </ActionForm>
+        </section>
+      ) : <section><p className="notice">Vente annulée : les commandes payées ont été remboursées.</p></section>}
     </>
   );
 }
