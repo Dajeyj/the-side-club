@@ -27,7 +27,7 @@ export default async function OrderPage({ params }: PageProps<"/commandes/[id]">
         <dt>Places</dt><dd>{o.quantity} × {o.offers.category}</dd>
         <dt>Montant</dt><dd>{euros(o.amount_cents)}</dd>
         {holders.length > 0 && <><dt>Porteurs</dt><dd>{holders.map((h) => h.full_name).join(", ")}</dd></>}
-        <dt>Billets</dt><dd>{o.delivery_status === "issued" ? "Envoyés par l'agence" : "Envoyés par l'agence avant l'événement"}</dd>
+        {o.status === "paid" && <><dt>Billets</dt><dd>{o.delivery_status === "issued" ? "Envoyés par l'agence" : "Envoyés par l'agence avant l'événement"}</dd></>}
       </dl>
       {o.status === "paid" && <p className="muted">Une confirmation vous a été envoyée par SMS{member.email ? " et par e-mail" : ""}.</p>}
       {o.status === "pending" && <p className="muted">Rechargez la page dans quelques secondes.</p>}

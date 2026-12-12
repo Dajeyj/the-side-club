@@ -9,6 +9,7 @@ const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
 type OrderWithOffer = {
   id: string; offer_id: string; quantity: number; amount_cents: number;
   offers: { price_cents: number; category: string; events: { name: string; starts_at: string; venue: string } };
+  members: { email: string | null };
 };
 
 /** URL où envoyer le membre pour payer : Stripe Checkout, ou la page de paiement simulé sans clé Stripe. */
@@ -18,6 +19,8 @@ export async function checkoutUrl(order: OrderWithOffer): Promise<string> {
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     locale: "fr",
+    allowed_payment_method_types: ["card"], // carte seule (spec) ; Apple Pay / Google Pay passent par la carte
+    ...(order.members.email ? { customer_email: order.members.email } : {}),
     client_reference_id: order.id,
     metadata: { order_id: order.id },
     line_items: [{
