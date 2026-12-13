@@ -99,7 +99,9 @@ export async function saveSettings(_: Res, f: FormData): Promise<Res> {
   const v = (k: string) => Number(str(f, k));
   const s = { max_seats_per_member: v("max_seats_per_member"), hold_minutes: v("hold_minutes"), weekly_sms_cap: v("weekly_sms_cap") };
   if (Object.values(s).some((n) => !Number.isInteger(n) || n < 1 || n > 60)) return { error: "Valeurs entières entre 1 et 60." };
-  must(await db.from("settings").update(s).eq("id", 1));
+  const reminder_hours = v("reminder_hours");
+  if (!Number.isInteger(reminder_hours) || reminder_hours < 0 || reminder_hours > 72) return { error: "Relance : un nombre d'heures entre 0 et 72." };
+  must(await db.from("settings").update({ ...s, reminder_hours }).eq("id", 1));
   refresh();
   return { ok: "Règles enregistrées." };
 }

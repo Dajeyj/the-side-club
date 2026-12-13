@@ -56,3 +56,6 @@ export function toGsm(text: string): string {
     return [...base].every((b) => GSM.includes(b)) ? base : "?";
   }).join("");
 }
+
+/** Instant situé n jours avant maintenant, en ISO (bornes des périodes du tableau de bord). */
+export const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString();

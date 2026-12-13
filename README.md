@@ -58,12 +58,12 @@ La même commande réinitialise le mot de passe d'un compte existant.
 
 | Onglet | À quoi il sert |
 | --- | --- |
-| **Pilote** | Les indicateurs du pilote, par canal et par vente (voir plus bas) |
+| **Pilote** | Les indicateurs du pilote, par canal et par vente, sur 7 jours, 30 jours, 3 mois ou depuis le début (voir plus bas) |
 | **Ventes** | Créer une vente, la publier, envoyer l'alerte, suivre les commandes |
 | **Événements** | Les matchs et spectacles (nom, sport, lieu, ville, date, billets nominatifs ou non) |
-| **Canaux** | Un lien d'invitation par CE, entreprise ou fichier client, avec son audience |
+| **Canaux** | Un lien d'invitation par CE, entreprise ou fichier client, avec son audience, et le lien de sa vue relais |
 | **SMS** | Le journal de tous les SMS envoyés et leur statut (envoyé, échec) |
-| **Règles** | Places max par membre, durée de réservation, plafond de SMS par semaine |
+| **Règles** | Places max par membre, durée de réservation, plafond de SMS par semaine, délai de la relance automatique |
 | **Opérateurs** | Les comptes de l'agence qui ont accès au back-office |
 
 ### Déroulé d'une vente
@@ -73,7 +73,7 @@ La même commande réinitialise le mot de passe d'un compte existant.
    (Événements)        (brouillon)                  (ciblage automatique)    (suivi, export CSV)    (outil de l'agence)
 ```
 
-1. **Inviter** (une fois par partenaire) : *Canaux* → nom du CE, type, audience (nombre de salariés qui recevront le lien). Le lien d'invitation s'affiche ; le CE le diffuse.
+1. **Inviter** (une fois par partenaire) : *Canaux* → nom du CE, type, audience (nombre de salariés qui recevront le lien). Le lien d'invitation s'affiche ; le CE le diffuse. Envoyez aussi au CE (à lui seul) le lien de sa **vue relais** : il y voit en direct le nombre de salariés inscrits, ceux des 30 derniers jours et le taux d'inscription, jamais leurs noms.
 2. **Créer l'événement** : *Événements* → nom, sport, lieu, ville, date et heure (heure de Paris), billets nominatifs ou non.
 3. **Créer la vente** : *Ventes* → événement, catégorie (ex. « Catégorie 1 tribune Sud »), prix membre par place, nombre de places, fin de vente, description, visuel (URL d'une image ; sans visuel, le terrain du sport est dessiné). La vente est créée **en brouillon**, invisible des membres. *Aperçu membre* permet de la voir.
 4. **Publier** : la vente apparaît dans *Ventes en cours* pour tous les membres.
@@ -87,7 +87,8 @@ La même commande réinitialise le mot de passe d'un compte existant.
    Le texte est modifiable. Il doit contenir `{lien}` (remplacé par le lien personnel de chaque membre) et `STOP au [STOP_CODE]` (remplacé par Brevo par son numéro de désinscription, obligatoire pour un SMS commercial). Au-delà de 160 caractères, le SMS est facturé double. L'envoi est **bloqué hors du lundi au samedi, 8 h–20 h, et les jours fériés nationaux**.
 6. **Suivre** : places vendues, disponibles, chiffre d'affaires, clics, conversion, délai de vente, puis la liste des commandes payées avec les porteurs.
 7. **Émettre les billets** : *Exporter (CSV)* donne une ligne par billet (porteur, acheteur, mobile, e-mail, montant), lisible directement dans Excel. Une fois les billets envoyés par l'outil de l'agence, *Marquer émis* sur chaque commande.
-8. **Clôturer** : la vente se ferme seule à l'heure de fin ou quand tout est vendu ; *Clôturer maintenant* l'arrête plus tôt.
+8. **Relance automatique** : si la vente a encore des places X heures avant sa fin (6 h par défaut, réglable dans *Règles*, 0 pour désactiver), un SMS « plus que N places » part une seule fois aux membres déjà alertés qui n'ont pas acheté, dans la limite du plafond hebdomadaire et des horaires d'envoi. Elle apparaît comme un envoi de la vente et compte dans ses indicateurs.
+9. **Clôturer** : la vente se ferme seule à l'heure de fin ou quand tout est vendu ; *Clôturer maintenant* l'arrête plus tôt.
 
 ### Indicateurs du pilote (onglet Pilote)
 
@@ -100,6 +101,8 @@ La même commande réinitialise le mot de passe d'un compte existant.
 | Délai de vente | Du premier SMS à la dernière place vendue (ventes complètes seulement) |
 | Revenu récupéré | Chiffre d'affaires des commandes payées |
 | Désinscription à 48 h | Membres désinscrits dans les 48 h suivant un envoi ÷ SMS envoyés (indicateur de garde) |
+
+Sur une période, le tableau ne garde que les ventes dont la fin tombe dans la période, les SMS envoyés et les commandes payées sur la période ; la colonne *Nouveaux* compte les inscriptions de chaque canal. L'audience et les désinscrits restent cumulés.
 
 ### Rembourser
 - **Une commande** : dans la liste des commandes de la vente, *Rembourser* puis *Confirmer le remboursement*. La carte est remboursée via Stripe, l'acheteur est prévenu par SMS et e-mail.
@@ -165,6 +168,13 @@ L'app est construite par Hostinger à partir d'une archive du dépôt git (sans 
 
 Le build utilise webpack (`next build --webpack`) et une config en JavaScript (`next.config.mjs`) : le compilateur natif de Next.js ne fonctionne pas sur les serveurs Hostinger (glibc trop ancienne).
 
+### Tâche planifiée (relances)
+La relance automatique passe par `GET /api/cron/relances`, protégée par la variable `CRON_SECRET`. Sur Hostinger, une tâche planifiée l'appelle toutes les 15 minutes (hPanel → Avancé → Tâches Cron) :
+
+```
+curl -s -H "Authorization: Bearer <CRON_SECRET>" https://theside.club/api/cron/relances
+```
+
 ### Base de données
 Schéma dans `supabase/migrations/`, à appliquer dans l'ordre. L'app accède à la base uniquement côté serveur, avec la clé secrète ; RLS est activée sans politique, donc la clé publique n'ouvre rien. Une commande en attente non expirée **est** la réservation : aucune tâche de nettoyage n'est nécessaire.
 
@@ -173,8 +183,9 @@ Schéma dans `supabase/migrations/`, à appliquer dans l'ordre. L'app accède à
 | --- | --- |
 | `src/app/(club)/` | Pages membres : ventes, vente, paiement test, commande, compte, préférences |
 | `src/app/admin/` | Back-office |
+| `src/app/relais/` | Vue relais des CE (lien privé, chiffres seulement) |
 | `src/app/actions/` | Actions serveur (connexion, achat, back-office) |
-| `src/app/api/` | Stock en direct, webhook Stripe, webhook SMS (STOP) |
+| `src/app/api/` | Stock en direct, webhook Stripe, webhook SMS (STOP), relances |
 | `src/lib/` | Base, session, codes SMS, envois Brevo, paiement, formats |
 | `src/components/` | Formulaires, page de vente en direct, terrains dessinés |
 | `scripts/` | Création des comptes opérateurs |
