@@ -46,7 +46,7 @@ https://theside.club/compte : historique des achats, modification des préféren
 ### Accès
 https://theside.club/admin/connexion. Après 5 mots de passe erronés en 15 minutes, l'adresse est bloquée 15 minutes.
 
-Les opérateurs se gèrent dans l'onglet **Opérateurs** : ajouter un compte avec un mot de passe initial (à transmettre par un autre canal que l'e-mail), retirer un accès. On ne peut retirer ni son propre compte ni le dernier. Le tout premier compte, ou un mot de passe oublié, se règle en ligne de commande depuis le dossier du projet :
+Les opérateurs se gèrent dans l'onglet **Opérateurs** : ajouter un compte avec un mot de passe initial (à transmettre par un autre canal que l'e-mail), retirer un accès. On ne peut retirer ni son propre compte ni le dernier. Chacun change son propre mot de passe en bas de ce même onglet (ou en cliquant sur son e-mail en haut du back-office) : mot de passe actuel, puis le nouveau deux fois. Le tout premier compte, ou un mot de passe oublié, se règle en ligne de commande depuis le dossier du projet :
 
 ```powershell
 node --env-file=.env.local scripts/create-operator.mjs prenom@agence.fr "un-mot-de-passe-de-10-caracteres-ou-plus"

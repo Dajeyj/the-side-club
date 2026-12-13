@@ -6,7 +6,7 @@ import { refresh } from "next/cache";
 import { db, must } from "@/lib/db";
 import { requireOperator } from "@/lib/session";
 import { sendSms } from "@/lib/notify";
-import { hashPassword } from "@/lib/password";
+import { hashPassword, verifyPassword } from "@/lib/password";
 import { refundOrder } from "@/lib/orders";
 import { isAllowedSmsTime, parisLocalToDate } from "@/lib/format";
 
@@ -150,4 +150,23 @@ export async function removeOperator(f: FormData) {
   if (id === me.id || (count ?? 0) <= 1) return;
   must(await db.from("operators").delete().eq("id", id));
   refresh();
+}
+
+/** Un opérateur change son propre mot de passe ; un mauvais mot de passe actuel compte comme un échec de connexion. */
+export async function changeMyPassword(_: Res, f: FormData): Promise<Res> {
+  const me = await requireOperator();
+  const current = String(f.get("current") ?? ""), next = String(f.get("password") ?? ""), confirm = String(f.get("confirm") ?? "");
+  const since = new Date(Date.now() - 15 * 60_000).toISOString();
+  const { count } = await db.from("operator_login_failures").select("id", { count: "exact", head: true }).eq("email", me.email).gte("created_at", since);
+  if ((count ?? 0) >= 5) return { error: "Trop de tentatives. Réessayez dans 15 minutes." };
+  const { password_hash } = must(await db.from("operators").select("password_hash").eq("id", me.id).single());
+  if (!(await verifyPassword(current, password_hash))) {
+    await db.from("operator_login_failures").insert({ email: me.email });
+    return { error: "Mot de passe actuel incorrect." };
+  }
+  if (next.length < 10) return { error: "Nouveau mot de passe de 10 caractères minimum." };
+  if (next !== confirm) return { error: "Les deux nouveaux mots de passe ne sont pas identiques." };
+  if (next === current) return { error: "Le nouveau mot de passe doit être différent de l'actuel." };
+  must(await db.from("operators").update({ password_hash: await hashPassword(next) }).eq("id", me.id));
+  return { ok: "Mot de passe changé. Il servira à votre prochaine connexion." };
 }

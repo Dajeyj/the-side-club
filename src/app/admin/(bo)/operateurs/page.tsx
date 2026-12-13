@@ -1,7 +1,7 @@
 import { db, must } from "@/lib/db";
 import { requireOperator } from "@/lib/session";
 import { ActionForm } from "@/components/ActionForm";
-import { createOperator, removeOperator } from "@/app/actions/admin";
+import { changeMyPassword, createOperator, removeOperator } from "@/app/actions/admin";
 import { dateShort } from "@/lib/format";
 
 export default async function Operators() {
@@ -33,6 +33,14 @@ export default async function Operators() {
         <ActionForm action={createOperator} submit="Créer le compte">
           <label className="field"><span>E-mail</span><input type="email" name="email" autoComplete="off" required /></label>
           <label className="field"><span>Mot de passe initial (10 caractères minimum)</span><input type="password" name="password" autoComplete="new-password" minLength={10} required /></label>
+        </ActionForm>
+      </div>
+      <div className="card" id="mot-de-passe" style={{ maxWidth: 480, marginTop: 48 }}>
+        <h3>Changer mon mot de passe</h3>
+        <ActionForm action={changeMyPassword} submit="Changer le mot de passe">
+          <label className="field"><span>Mot de passe actuel</span><input type="password" name="current" autoComplete="current-password" required /></label>
+          <label className="field"><span>Nouveau mot de passe (10 caractères minimum)</span><input type="password" name="password" autoComplete="new-password" minLength={10} required /></label>
+          <label className="field"><span>Nouveau mot de passe, une seconde fois</span><input type="password" name="confirm" autoComplete="new-password" minLength={10} required /></label>
         </ActionForm>
       </div>
     </>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Topbar } from "@/components/Topbar";
 import { requireOperator } from "@/lib/session";
 import { operatorLogout } from "@/app/actions/auth";
@@ -7,7 +8,7 @@ export default async function BackOffice({ children }: LayoutProps<"/admin">) {
   return (
     <div className="shell" style={{ maxWidth: 1200 }}>
       <Topbar links={[["/admin", "Pilote"], ["/admin/ventes", "Ventes"], ["/admin/evenements", "Événements"], ["/admin/canaux", "Canaux"], ["/admin/sms", "SMS"], ["/admin/reglages", "Règles"], ["/admin/operateurs", "Opérateurs"]]}>
-        <span className="muted small">{op.email}</span>
+        <Link href="/admin/operateurs#mot-de-passe" className="muted small" title="Changer mon mot de passe">{op.email}</Link>
         <form action={operatorLogout}><button className="linkish">Déconnexion</button></form>
       </Topbar>
       <main>{children}</main>
