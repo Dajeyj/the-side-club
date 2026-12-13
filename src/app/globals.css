@@ -171,6 +171,12 @@ a.chip:focus-visible { outline: none; } a.chip:focus-visible span { outline: 2px
 .sale h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 300; margin-bottom: 6px; }
 .sale .when { color: var(--muted); margin: 0; }
 .sale-price { text-align: right; }
+/* Aperçu membre dans le back-office : la même ligne que la liste des ventes, encadrée et non cliquable */
+.preview { border: 1px solid var(--line); padding: 8px clamp(16px, 3vw, 32px); background: var(--paper); }
+.preview .sales { border-top: 0; }
+.preview .sale:last-child { border-bottom: 0; }
+.sale-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 32px; align-items: center; padding: 24px 0; }
+@media (max-width: 700px) { .sale-row { grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: start; } .sale-row .sale-price { grid-column: 2; text-align: left; } }
 .sale-price strong { display: block; font-family: var(--serif); font-weight: 300; font-size: 1.6rem; }
 @media (max-width: 700px) { .sale a { grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: start; } .sale-price { grid-column: 2; text-align: left; } }
 

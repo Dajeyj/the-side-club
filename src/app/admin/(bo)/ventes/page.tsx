@@ -6,33 +6,21 @@ import { createOffer } from "@/app/actions/admin";
 import { dateShort, euros } from "@/lib/format";
 import { STATUS_LABEL, type OfferStat } from "@/lib/stats";
 
-export default async function AdminOffers() {
+export default async function AdminOffers({ searchParams }: PageProps<"/admin/ventes">) {
   await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
   const [offers, events] = await Promise.all([
     db.from("offer_stats").select("*").order("ends_at", { ascending: false }).then(must) as Promise<OfferStat[]>,
     db.from("events").select("id, name, starts_at").gt("starts_at", new Date().toISOString()).order("starts_at").then(must),
   ]);
+  const preselect = String((await searchParams).evenement ?? "");
   return (
     <>
       <h1>Ventes</h1>
-      <div className="table-wrap" style={{ marginBottom: 40 }}><table>
-        <thead><tr><th>Vente</th><th>Statut</th><th>Fin</th><th className="num">Prix</th><th className="num">Vendues</th><th className="num">CA</th></tr></thead>
-        <tbody>{offers.map((o) => (
-          <tr key={o.id}>
-            <td><Link href={`/admin/ventes/${o.id}`}>{o.event_name} – {o.category}</Link></td>
-            <td><span className={`tag ${o.status === "published" ? "tag-live" : ""}`}>{STATUS_LABEL[o.status]}</span></td>
-            <td>{dateShort(o.ends_at)}</td>
-            <td className="num">{euros(o.price_cents)}</td>
-            <td className="num">{o.seats_sold} / {o.stock_initial}</td>
-            <td className="num">{euros(o.revenue_cents)}</td>
-          </tr>
-        ))}</tbody>
-      </table></div>
-      <div className="card" style={{ maxWidth: 620 }}>
+      <div className="card" style={{ maxWidth: 620, marginBottom: 56 }}>
         <h3>Nouvelle vente</h3>
         {events.length === 0 ? <p className="muted">Créez d&apos;abord un <Link href="/admin/evenements">événement</Link> à venir.</p> : (
           <ActionForm action={createOffer} submit="Créer en brouillon">
-            <label className="field"><span>Événement</span><select name="event_id">{events.map((e) => <option key={e.id} value={e.id}>{e.name}, {dateShort(e.starts_at)}</option>)}</select></label>
+            <label className="field"><span>Événement</span><select name="event_id" defaultValue={preselect || undefined}>{events.map((e) => <option key={e.id} value={e.id}>{e.name}, {dateShort(e.starts_at)}</option>)}</select></label>
             <label className="field"><span>Catégorie (ex. Catégorie 1, Loge, Hospitalité)</span><input type="text" name="category" required /></label>
             <div className="row" style={{ alignItems: "stretch" }}>
               <label className="field" style={{ flex: 1 }}><span>Prix membre par place (€)</span><input type="text" name="price" inputMode="decimal" required /></label>
@@ -48,6 +36,20 @@ export default async function AdminOffers() {
           </ActionForm>
         )}
       </div>
+      <h2>Toutes les ventes</h2>
+      <div className="table-wrap"><table>
+        <thead><tr><th>Vente</th><th>Statut</th><th>Fin</th><th className="num">Prix</th><th className="num">Vendues</th><th className="num">CA</th></tr></thead>
+        <tbody>{offers.map((o) => (
+          <tr key={o.id}>
+            <td><Link href={`/admin/ventes/${o.id}`}>{o.event_name} – {o.category}</Link></td>
+            <td><span className={`tag ${o.status === "published" ? "tag-live" : ""}`}>{STATUS_LABEL[o.status]}</span></td>
+            <td>{dateShort(o.ends_at)}</td>
+            <td className="num">{euros(o.price_cents)}</td>
+            <td className="num">{o.seats_sold} / {o.stock_initial}</td>
+            <td className="num">{euros(o.revenue_cents)}</td>
+          </tr>
+        ))}</tbody>
+      </table></div>
     </>
   );
 }

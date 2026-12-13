@@ -31,9 +31,8 @@ export async function createEvent(_: Res, f: FormData): Promise<Res> {
   await requireOperator();
   const name = str(f, "name"), sport = str(f, "sport"), venue = str(f, "venue"), city = str(f, "city"), starts = str(f, "starts_at");
   if (!name || !sport || !venue || !city || !starts) return { error: "Tous les champs sont requis." };
-  must(await db.from("events").insert({ name, sport, venue, city, starts_at: parisLocalToDate(starts).toISOString(), nominative: f.get("nominative") === "on" }));
-  refresh();
-  return { ok: `Événement « ${name} » créé.` };
+  const ev = must(await db.from("events").insert({ name, sport, venue, city, starts_at: parisLocalToDate(starts).toISOString(), nominative: f.get("nominative") === "on" }).select("id").single());
+  redirect(`/admin/evenements/${ev.id}`);
 }
 
 /** F4 : création d'une vente, en brouillon. */

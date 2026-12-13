@@ -58,9 +58,9 @@ La même commande réinitialise le mot de passe d'un compte existant.
 
 | Onglet | À quoi il sert |
 | --- | --- |
-| **Pilote** | Les indicateurs du pilote, par canal et par vente, sur 7 jours, 30 jours, 3 mois ou depuis le début (voir plus bas) |
+| **Tableau de bord** | Le chiffre d'affaires et les indicateurs, par canal et par vente, sur 7 jours, 30 jours, 3 mois ou depuis le début (voir plus bas) |
+| **Événements** | Les matchs et spectacles (nom, sport, lieu, ville, date, billets nominatifs ou non) ; chaque événement a sa fiche avec l'aperçu membre et ses ventes |
 | **Ventes** | Créer une vente, la publier, envoyer l'alerte, suivre les commandes |
-| **Événements** | Les matchs et spectacles (nom, sport, lieu, ville, date, billets nominatifs ou non) |
 | **Canaux** | Un lien d'invitation par CE, entreprise ou fichier client, avec son audience, et le lien de sa vue relais |
 | **SMS** | Le journal de tous les SMS envoyés et leur statut (envoyé, échec) |
 | **Règles** | Places max par membre, durée de réservation, plafond de SMS par semaine, délai de la relance automatique |
@@ -90,7 +90,7 @@ La même commande réinitialise le mot de passe d'un compte existant.
 8. **Relance automatique** : si la vente a encore des places X heures avant sa fin (6 h par défaut, réglable dans *Règles*, 0 pour désactiver), un SMS « plus que N places » part une seule fois aux membres déjà alertés qui n'ont pas acheté, dans la limite du plafond hebdomadaire et des horaires d'envoi. Elle apparaît comme un envoi de la vente et compte dans ses indicateurs.
 9. **Clôturer** : la vente se ferme seule à l'heure de fin ou quand tout est vendu ; *Clôturer maintenant* l'arrête plus tôt.
 
-### Tableau de bord (onglet Pilote)
+### Tableau de bord
 En tête, le chiffre d'affaires récupéré et sa courbe cumulée (survol : chaque commande). Puis :
 - les six indicateurs du pilote (détail ci-dessous) ;
 - **Ce que disent les chiffres** : des constats calculés, affichés seulement quand les données les soutiennent : rentabilité des SMS (coût estimé à 0,045 € le SMS), vitesse d'écoulement, meilleur créneau d'envoi, sport porteur et sport faible, canal le plus rentable par inscrit ;
