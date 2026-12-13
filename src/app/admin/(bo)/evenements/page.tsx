@@ -1,9 +1,11 @@
+import { requireOperator } from "@/lib/session";
 import { db, must } from "@/lib/db";
 import { ActionForm } from "@/components/ActionForm";
 import { createEvent } from "@/app/actions/admin";
 import { dateShort } from "@/lib/format";
 
 export default async function Events() {
+  await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
   const [events, sports, cities] = await Promise.all([
     db.from("events").select("*, sports(label), cities(label)").order("starts_at", { ascending: false }).then(must),
     db.from("sports").select("*").order("label").then(must),

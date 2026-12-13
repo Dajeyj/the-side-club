@@ -1,3 +1,4 @@
+import { requireOperator } from "@/lib/session";
 import Link from "next/link";
 import { db, must } from "@/lib/db";
 import { ActionForm } from "@/components/ActionForm";
@@ -6,6 +7,7 @@ import { createChannel } from "@/app/actions/admin";
 const TYPES: Record<string, string> = { ce: "CE", entreprise: "Entreprise", clients: "Clients de l'agence" };
 
 export default async function Channels() {
+  await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
   const channels = must(await db.from("channel_stats").select("*").order("name"));
   return (
     <>

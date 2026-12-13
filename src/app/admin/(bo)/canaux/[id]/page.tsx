@@ -1,3 +1,4 @@
+import { requireOperator } from "@/lib/session";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineChart } from "@/components/LineChart";
@@ -13,6 +14,7 @@ const sum = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((a, x) => a + f(x), 
 
 /** Un CE ou canal : ce qu'il rapporte, comment ses salariés s'inscrivent et achètent, comparé au reste du club. */
 export default async function ChannelDashboard({ params }: PageProps<"/admin/canaux/[id]">) {
+  await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
   const { id } = await params;
   const { sales, orders: allOrders, channels, smsByChannel, members: allMembers } = await loadDashboard(null);
   const c = channels.find((x) => x.id === id);

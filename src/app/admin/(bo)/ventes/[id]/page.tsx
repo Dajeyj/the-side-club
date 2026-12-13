@@ -1,3 +1,4 @@
+import { requireOperator } from "@/lib/session";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db, must } from "@/lib/db";
@@ -8,6 +9,7 @@ import { seatsLeft } from "@/lib/offers";
 import { pct, sellTime, STATUS_LABEL, type OfferStat } from "@/lib/stats";
 
 export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[id]">) {
+  await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
   const { id } = await params;
   const { data: o } = await db.from("offer_stats").select("*").eq("id", id).maybeSingle<OfferStat>();
   if (!o) notFound();

@@ -1,3 +1,4 @@
+import { requireOperator } from "@/lib/session";
 import Link from "next/link";
 import { db, must } from "@/lib/db";
 import { ActionForm } from "@/components/ActionForm";
@@ -6,6 +7,7 @@ import { dateShort, euros } from "@/lib/format";
 import { STATUS_LABEL, type OfferStat } from "@/lib/stats";
 
 export default async function AdminOffers() {
+  await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
   const [offers, events] = await Promise.all([
     db.from("offer_stats").select("*").order("ends_at", { ascending: false }).then(must) as Promise<OfferStat[]>,
     db.from("events").select("id, name, starts_at").gt("starts_at", new Date().toISOString()).order("starts_at").then(must),

@@ -1,3 +1,4 @@
+import { requireOperator } from "@/lib/session";
 import Link from "next/link";
 import { LineChart } from "@/components/LineChart";
 import { SPORT_LABELS } from "@/components/SportArt";
@@ -19,6 +20,7 @@ const sum = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((a, x) => a + f(x), 
 
 /** Tableau de bord du pilote : la valeur récupérée d'abord, puis ce qui l'explique et ce qu'il faut en faire. */
 export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
+  await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
   const raw = String((await searchParams).p ?? "tout");
   const period: Period = raw in PERIODS ? (raw as Period) : "tout";
   const since = period === "tout" ? null : daysAgo(Number(period));

@@ -1,8 +1,10 @@
+import { requireOperator } from "@/lib/session";
 import { db, must } from "@/lib/db";
 import { ActionForm } from "@/components/ActionForm";
 import { saveSettings } from "@/app/actions/admin";
 
 export default async function Settings() {
+  await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
   const s = must(await db.from("settings").select("*").single());
   return (
     <div style={{ maxWidth: 520 }}>
