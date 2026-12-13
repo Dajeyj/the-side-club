@@ -111,8 +111,8 @@ export function SportArt({ sport, draw = false }: { sport: string; draw?: boolea
 }
 
 /** Photo de la vente si l'opérateur en a fourni une, sinon le terrain du sport. */
-export function OfferVisual({ sport, imageUrl }: { sport: string; imageUrl?: string | null }) {
+export function OfferVisual({ sport, imageUrl, draw = false }: { sport: string; imageUrl?: string | null; draw?: boolean }) {
   return imageUrl
     ? <div className="art-photo" style={{ backgroundImage: `url(${imageUrl})` }} role="img" aria-label="Visuel de la vente" />
-    : <div className="art"><SportArt sport={sport} /></div>;
+    : <div className="art"><SportArt sport={sport} draw={draw} /></div>;
 }

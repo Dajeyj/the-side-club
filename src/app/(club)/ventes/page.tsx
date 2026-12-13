@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SaleLink } from "@/components/SaleLink";
 import { db, must } from "@/lib/db";
 import { requireMember } from "@/lib/session";
 import { OFFER_SELECT, seatsLeft, type Offer } from "@/lib/offers";
@@ -21,9 +21,9 @@ export default async function Sales() {
       ) : (
         <ul className="sales" style={{ marginTop: 40 }}>
           {offers.map((o, i) => (
-            <li key={o.id} className="sale">
-              <Link href={`/ventes/${o.id}`}>
-                <OfferVisual sport={o.events.sport} imageUrl={o.image_url} />
+            <li key={o.id} className="sale" style={{ "--i": i } as React.CSSProperties}>
+              <SaleLink href={`/ventes/${o.id}`}>
+                <OfferVisual sport={o.events.sport} imageUrl={o.image_url} draw />
                 <div>
                   <h3>{o.events.name}</h3>
                   <p className="when">{dateLong(o.events.starts_at)}</p>
@@ -33,7 +33,7 @@ export default async function Sales() {
                   <strong>{euros(o.price_cents)}</strong>
                   <span className={`tag ${left[i] > 0 ? "tag-live" : ""}`}>{left[i] > 0 ? `${left[i]} place${left[i] > 1 ? "s" : ""} restante${left[i] > 1 ? "s" : ""}` : "Complet"}</span>
                 </div>
-              </Link>
+              </SaleLink>
             </li>
           ))}
         </ul>

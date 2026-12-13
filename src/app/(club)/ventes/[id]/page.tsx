@@ -24,7 +24,7 @@ export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
   return (
     <div className="split">
       <div className="offer-art">
-        <OfferVisual sport={ev.sport} imageUrl={offer.image_url} />
+        <OfferVisual sport={ev.sport} imageUrl={offer.image_url} draw />
       </div>
       <div>
         <p className="eyebrow">Accès réservé aux membres</p>

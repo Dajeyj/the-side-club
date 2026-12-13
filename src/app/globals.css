@@ -108,6 +108,11 @@ a.chip:focus-visible { outline: none; } a.chip:focus-visible span { outline: 2px
 .draw > * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s var(--ease) forwards; }
 .draw > .dash { stroke-dasharray: 4 5; stroke-dashoffset: 0; opacity: 0; animation: appear .8s ease 1.1s forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+/* Liste des ventes : les terrains se tracent l'un après l'autre, puis se retracent au survol de la vente. */
+.sales .draw > * { animation-delay: calc(var(--i, 0) * 140ms); }
+.sales .draw > .dash { animation-delay: calc(1.1s + var(--i, 0) * 140ms); }
+.sale a.replayed .draw > * { animation-delay: 0s; animation-duration: 1.4s; }
+.sale a.replayed .draw > .dash { animation-delay: .8s; }
 @keyframes appear { to { opacity: 1; } }
 
 /* Pages de connexion : formulaire et terrain côte à côte */
@@ -122,6 +127,10 @@ a.chip:focus-visible { outline: none; } a.chip:focus-visible span { outline: 2px
 .sports { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .92rem; }
 .sports button { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 1px solid transparent; }
 .sports button:hover, .sports button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+/* Sous le terrain : trois rendez-vous du sport choisi, qui apparaissent l'un après l'autre */
+.hero-events { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 28px; min-height: 2.4em; font-family: var(--serif); font-size: 1.15rem; }
+.hero-events li { opacity: 0; transform: translateY(4px); animation: event-in .5s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes event-in { to { opacity: 1; transform: none; } }
 @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
