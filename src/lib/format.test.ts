@@ -28,3 +28,10 @@ test("plage d'envoi des SMS commerciaux (heure de Paris)", () => {
   assert.equal(isAllowedSmsTime(new Date("2026-12-14T19:30:00Z")), false); // lundi 20h30
   assert.equal(isAllowedSmsTime(new Date("2026-12-25T10:00:00Z")), false); // Noël
 });
+
+test("heures au ton des SMS", async () => {
+  const { dayHour, hourOnly } = await import("./format.ts");
+  assert.equal(dayHour("2026-12-12T20:00:00Z"), "samedi 21 h");
+  assert.equal(dayHour("2026-12-12T20:05:00Z"), "samedi 21 h 05");
+  assert.equal(hourOnly("2026-12-12T17:30:00Z"), "18 h 30");
+});

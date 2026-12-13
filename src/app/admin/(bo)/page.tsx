@@ -81,7 +81,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
       <section className="value">
         <p className="value-label">Chiffre d&apos;affaires récupéré {since ? `sur les ${PERIODS[period].toLowerCase()} écoulés` : "depuis le lancement"}</p>
         <p className="value-figure">{euros(revenue)}</p>
-        <p className="value-sub">{seats.toLocaleString("fr-FR")} places vendues qui seraient restées vides, sur {sales.length} ventes flash. Panier moyen {orders.length ? euros(Math.round(revenue / orders.length)) : "—"}.</p>
+        <p className="value-sub">{seats.toLocaleString("fr-FR")} places vendues qui seraient restées vides, sur {sales.length} ventes. Panier moyen {orders.length ? euros(Math.round(revenue / orders.length)) : "—"}.</p>
         {curve.length > 0 ? (
           <LineChart step reveal label="Chiffre d'affaires cumulé, commande par commande" height={240}
             points={curve.map((c) => ({ x: c.t, y: c.total, tip: euros(c.total), sub: `${dayMonthHour(c.t)} : +${euros(c.amount)}, ${c.name}` }))}

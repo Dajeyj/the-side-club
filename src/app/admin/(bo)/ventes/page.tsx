@@ -14,7 +14,7 @@ export default async function AdminOffers() {
   ]);
   return (
     <>
-      <h1>Ventes flash</h1>
+      <h1>Ventes</h1>
       <div className="table-wrap" style={{ marginBottom: 40 }}><table>
         <thead><tr><th>Vente</th><th>Statut</th><th>Fin</th><th className="num">Prix</th><th className="num">Vendues</th><th className="num">CA</th></tr></thead>
         <tbody>{offers.map((o) => (
@@ -42,6 +42,7 @@ export default async function AdminOffers() {
               <label className="field" style={{ flex: 1 }}><span>Ouverture (vide = dès publication)</span><input type="datetime-local" name="starts_at" /></label>
               <label className="field" style={{ flex: 1 }}><span>Fin de vente (heure de Paris)</span><input type="datetime-local" name="ends_at" required /></label>
             </div>
+            <label className="check"><input type="checkbox" name="hospitality" /><span>Vente d&apos;hospitalité (loge, salon) : signalée en laiton aux membres</span></label>
             <label className="field"><span>Description</span><textarea name="description" /></label>
             <label className="field"><span>Visuel (URL https d&apos;une image)</span><input type="url" name="image_url" /></label>
           </ActionForm>

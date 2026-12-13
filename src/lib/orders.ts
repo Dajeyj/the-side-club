@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import { db, must } from "./db";
 import { sendEmail, sendSms } from "./notify";
-import { dateLong, euros } from "./format";
+import { dateLong, euros, dayHour } from "./format";
 
 export const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
@@ -51,11 +51,11 @@ export async function finalizeOrder(orderId: string, paymentIntent: string | nul
       body: `The Side Club : désolé, la vente pour ${ev.name} s'est terminée pendant votre paiement. Remboursement intégral sur votre carte.` }]);
     return result;
   }
-  const line = `${o.quantity} place(s) ${o.offers.category} – ${ev.name}, ${dateLong(ev.starts_at)}`;
+  const line = `${o.quantity} place${o.quantity > 1 ? "s" : ""} ${o.offers.category}, ${ev.name}, ${dateLong(ev.starts_at)}`;
   await sendSms([{ phone: o.members.phone, member_id: o.member_id, kind: "confirmation",
-    body: `The Side Club : commande confirmée. ${line}. Vos billets vous seront envoyés par l'agence.` }]);
+    body: `The Side Club : c'est confirmé. Rendez-vous ${dayHour(ev.starts_at)}, ${ev.venue}. Vos billets arrivent par e-mail.` }]);
   await sendEmail(o.members.email, "Votre commande The Side Club est confirmée",
-    `Bonjour ${o.members.first_name},\n\n${line} – ${ev.venue}.\nMontant réglé : ${euros(o.amount_cents)}.\n\nVos billets vous seront envoyés par l'agence avant l'événement.\nCommande : ${APP_URL}/commandes/${o.id}`);
+    `Bonjour ${o.members.first_name},\n\nC'est confirmé : ${line}, ${ev.venue}.\nMontant réglé : ${euros(o.amount_cents)}.\n\nVos billets arrivent par e-mail avant l'événement.\n\nVotre commande : ${APP_URL}/commandes/${o.id}`);
   return result;
 }
 

@@ -21,13 +21,14 @@ export default async function Sales() {
       ) : (
         <ul className="sales" style={{ marginTop: 40 }}>
           {offers.map((o, i) => (
-            <li key={o.id} className="sale" style={{ "--i": i } as React.CSSProperties}>
+            <li key={o.id} className={o.hospitality ? "sale hospitality" : "sale"} style={{ "--i": i } as React.CSSProperties}>
               <SaleLink href={`/ventes/${o.id}`}>
                 <OfferVisual sport={o.events.sport} imageUrl={o.image_url} draw />
                 <div>
                   <h3>{o.events.name}</h3>
                   <p className="when">{dateLong(o.events.starts_at)}</p>
                   <p className="when">{o.events.venue}, {o.category}</p>
+                  {o.hospitality && <span className="hospitality-label">Hospitalité</span>}
                 </div>
                 <div className="sale-price">
                   <strong>{euros(o.price_cents)}</strong>

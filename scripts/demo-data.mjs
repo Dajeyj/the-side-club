@@ -142,7 +142,7 @@ async function build() {
     if (!s.same) { lastEvent = { id: randomUUID(), name: s.ev, sport: s.sport, venue: s.venue, city: s.city, starts_at: new Date(eventAt).toISOString(), nominative: true, is_demo: true, created_at: new Date(eventAt - 6 * DAY).toISOString() }; events.push(lastEvent); }
     let sentAt = paris(eventAt - s.send[0] * DAY, s.send[1], 5 + Math.floor(rnd() * 20));
     if (parisDay(sentAt) === 0) sentAt -= DAY; // pas de SMS commercial le dimanche
-    const offer = { id: randomUUID(), event_id: lastEvent.id, category: s.cat, price_cents: s.price, stock_initial: s.stock * 2, status: "closed",
+    const offer = { id: randomUUID(), event_id: lastEvent.id, category: s.cat, hospitality: /loge|hospitalit|salon/i.test(s.cat), price_cents: s.price, stock_initial: s.stock * 2, status: "closed",
       starts_at: new Date(sentAt - 10 * MIN).toISOString(), ends_at: new Date(eventAt - 3 * 3600e3).toISOString(), created_at: new Date(sentAt - 2 * 3600e3).toISOString() };
     offers.push(offer);
     const campaign = { id: randomUUID(), offer_id: offer.id, text: `The Side Club : ${s.ev}, ${s.cat}. Accès membres : {lien} STOP au [STOP_CODE]`, sent_at: new Date(sentAt).toISOString() };

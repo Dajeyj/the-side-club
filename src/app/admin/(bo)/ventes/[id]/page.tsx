@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { db, must } from "@/lib/db";
 import { ActionForm } from "@/components/ActionForm";
 import { cancelOffer, refundOne, sendCampaign, setDelivery, setOfferStatus } from "@/app/actions/admin";
-import { dateLong, dateShort, euros, isAllowedSmsTime } from "@/lib/format";
+import { dateLong, dateShort, euros, isAllowedSmsTime, dayHour } from "@/lib/format";
 import { seatsLeft } from "@/lib/offers";
 import { pct, sellTime, STATUS_LABEL, type OfferStat } from "@/lib/stats";
 
@@ -13,15 +13,17 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
   const { id } = await params;
   const { data: o } = await db.from("offer_stats").select("*").eq("id", id).maybeSingle<OfferStat>();
   if (!o) notFound();
-  const [left, channels, campaigns, orders, audience] = await Promise.all([
+  const [left, channels, campaigns, orders, audience, { hospitality }] = await Promise.all([
     seatsLeft(id),
     db.from("channels").select("id, name").order("name").then(must),
     db.from("campaign_stats").select("*").eq("offer_id", id).order("sent_at", { ascending: false }).then(must),
     db.from("orders").select("*, members(first_name, last_name, phone), ticket_holders(full_name)").eq("offer_id", id).in("status", ["paid", "refunded"]).order("paid_at").then(must),
     db.rpc("campaign_recipients", { p_offer: id, p_channels: null }).select("id").then(must) as Promise<{ id: string }[]>,
+    db.from("offers").select("hospitality").eq("id", id).single().then(must),
   ]);
   const live = o.status === "published" && new Date(o.ends_at) > new Date();
-  const defaultText = `The Side Club : ${o.event_name} le ${dateShort(o.event_starts_at)}, places réservées aux membres : {lien} STOP au [STOP_CODE]`;
+  // Message type de la plateforme de marque : le fait d'abord, sans prix ni urgence.
+  const defaultText = `The Side Club : ${hospitality ? "une loge s'est libérée" : "des places se sont libérées"} pour ${o.event_name}, ${dayHour(o.event_starts_at)}. Pour vous d'abord : {lien} STOP au [STOP_CODE]`;
 
   return (
     <>

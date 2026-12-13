@@ -37,6 +37,12 @@ export default async function Relay({ params }: PageProps<"/relais/[token]">) {
           <h3>Votre lien d&apos;invitation</h3>
           <p className="muted">À rediffuser dans votre newsletter ou sur votre intranet.</p>
           <p><code style={{ wordBreak: "break-all" }}>{invite}</code></p>
+          <h3 style={{ marginTop: 40 }}>Le mot à envoyer à vos salariés</h3>
+          <p className="muted">Prêt à copier dans un e-mail ou sur votre intranet.</p>
+          <div className="mail-sample">
+            <p><strong>Objet :</strong> Un accès réservé aux grands matchs</p>
+            <p>Nous avons le plaisir de vous ouvrir The Side Club, un club privé qui prévient ses membres par SMS quand des places premium se libèrent, quelques jours avant un match. L&apos;adhésion est gratuite et réservée aux salariés de {c.name} : {invite}</p>
+          </div>
         </div>
         <div className="art"><SportArt sport="rugby" /></div>
       </main>

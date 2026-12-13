@@ -22,12 +22,12 @@ export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
   const ev = offer.events;
 
   return (
-    <div className="split">
+    <div className={offer.hospitality ? "split hospitality" : "split"}>
       <div className="offer-art">
         <OfferVisual sport={ev.sport} imageUrl={offer.image_url} draw />
       </div>
       <div>
-        <p className="eyebrow">Accès réservé aux membres</p>
+        <p className="eyebrow">{offer.hospitality ? "Hospitalité, réservée aux membres" : "Accès réservé aux membres"}</p>
         <h1>{ev.name}</h1>
         <dl className="meta">
           <dt>Date</dt><dd>{dateLong(ev.starts_at)}</dd>
@@ -41,6 +41,7 @@ export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
           {closed
             ? <p className="muted">{offer.status === "cancelled" ? "Cet événement est annulé. Les acheteurs ont été remboursés." : "Cette vente est terminée."}</p>
             : <OfferLive offerId={id} endsAt={offer.ends_at} total={offer.stock_initial} initialLeft={left} maxPerMember={settings.max_seats_per_member} alreadyMine={alreadyMine} nominative={ev.nominative} />}
+          <p className="trust">Places officielles, en partenariat avec un revendeur agréé.</p>
         </div>
       </div>
     </div>

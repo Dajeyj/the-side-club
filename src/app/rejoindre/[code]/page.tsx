@@ -4,6 +4,7 @@ import { OtpForm } from "@/components/OtpForm";
 import { joinSendCode } from "@/app/actions/auth";
 import { db } from "@/lib/db";
 import { SportArt } from "@/components/SportArt";
+import { Mark } from "@/components/Mark";
 
 export default async function Join({ params }: PageProps<"/rejoindre/[code]">) {
   const { code } = await params;
@@ -14,9 +15,11 @@ export default async function Join({ params }: PageProps<"/rejoindre/[code]">) {
       <Topbar />
       <main className="auth">
         <div>
-        <p className="eyebrow">{channel.type === "clients" ? "Invitation de The Side Club" : `Invitation de ${channel.name}`}</p>
-        <h1>Rejoindre le club</h1>
-        <p className="muted">Gratuit, sans engagement. Vous recevrez les ventes de dernière minute qui correspondent à vos envies.</p>
+        <Mark className="invite-mark" />
+        <h1 className="invited">Vous êtes invité.</h1>
+        <p className="lead">{channel.type === "clients"
+          ? "Vous étiez déjà des nôtres. Voici la suite : quand une belle place se libère dans les jours qui précèdent un grand match, nos membres le savent les premiers."
+          : `${channel.name} vous ouvre les portes de The Side Club. Quand une belle place se libère dans les jours qui précèdent un grand match, nos membres le savent les premiers.`}</p>
         <OtpForm sendCode={joinSendCode} submitLabel="Recevoir mon code">
           <input type="hidden" name="invite" value={code} />
           <div className="row" style={{ alignItems: "stretch" }}>

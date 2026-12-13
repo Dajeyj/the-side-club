@@ -59,3 +59,14 @@ export function toGsm(text: string): string {
 
 /** Instant situé n jours avant maintenant, en ISO (bornes des périodes du tableau de bord). */
 export const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
+
+/** « samedi 21 h », « samedi 21 h 05 » : le ton des SMS du club (heure de Paris). */
+export function dayHour(d: string | Date) {
+  const parts = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, weekday: "long", hour: "numeric", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(d));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const min = get("minute");
+  return `${get("weekday")} ${Number(get("hour"))} h${min !== "00" ? ` ${min}` : ""}`;
+}
+
+/** « 18 h », « 18 h 30 » (heure de Paris). */
+export const hourOnly = (d: string | Date) => dayHour(d).replace(/^\S+ /, "");

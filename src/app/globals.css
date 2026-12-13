@@ -8,6 +8,8 @@
   --pitch: #34503f;
   --pitch-soft: #dbe2d3;
   --alert: #8a3b2e;
+  --brass: #9c7a45; /* réservé à l'hospitalité : loges, salons ; jamais avec la pelouse sur un même écran */
+  --night: #1e1d17; /* supports du soir */
   --serif: var(--font-serif), "Iowan Old Style", Georgia, serif;
   --sans: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   --gutter: clamp(20px, 4vw, 56px);
@@ -46,7 +48,8 @@ main { padding-bottom: 96px; }
 section + section, .hero + section { margin-top: 72px; }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; margin-bottom: 48px; border-bottom: 1px solid var(--line); }
-.brand { font-family: var(--serif); font-size: 1.35rem; font-weight: 400; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--serif); font-size: 1.35rem; font-weight: 400; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.brand-mark { height: .95em; width: auto; flex: none; }
 @media (max-width: 600px) { .topbar { flex-wrap: wrap; row-gap: 10px; margin-bottom: 32px; } .nav { width: 100%; gap: 6px 18px; font-size: .9rem; } }
 .nav { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; font-size: .95rem; }
 .nav a { text-decoration: none; color: var(--muted); }
@@ -153,7 +156,15 @@ a.chip:focus-visible { outline: none; } a.chip:focus-visible span { outline: 2px
 .sale { border-bottom: 1px solid var(--line); }
 .sale a { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 32px; align-items: center; padding: 24px 0; text-decoration: none; }
 .sale .art, .sale .art-photo { transition: background-color .25s; }
-.sale a:hover .art { background: var(--pitch-soft); }
+.sale a:hover .art { background: color-mix(in oklab, var(--stone) 70%, var(--line)); }
+.sales .tag-live { color: var(--ink); }
+.sale.hospitality .tag-live, .sale .hospitality-label { color: var(--brass); }
+.sale.hospitality a:hover .art { background: color-mix(in oklab, var(--brass) 16%, var(--paper)); }
+.hospitality-label { display: block; font-size: .82rem; margin-top: 2px; }
+.trust { font-size: .82rem; color: var(--muted); margin: 18px 0 0; }
+.invited { font-family: var(--serif); font-style: italic; font-weight: 300; }
+/* Page d'une vente d'hospitalité : le laiton remplace la pelouse comme seul accent */
+.hospitality { --pitch: var(--brass); --pitch-soft: color-mix(in oklab, var(--brass) 16%, var(--paper)); }
 .sale h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 300; margin-bottom: 6px; }
 .sale .when { color: var(--muted); margin: 0; }
 .sale-price { text-align: right; }
@@ -211,20 +222,20 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .value { margin-top: 48px !important; }
 .value-label { color: var(--muted); margin: 0; }
-.value-figure { font: 500 clamp(3.6rem, 10vw, 8rem)/.92 var(--sans); letter-spacing: -.045em; margin: .12em 0 .2em; max-width: none; }
+.value-figure { font: 300 clamp(3.8rem, 10vw, 8.4rem)/.92 var(--serif); letter-spacing: -.03em; font-optical-sizing: auto; margin: .12em 0 .2em; max-width: none; }
 .value-sub { font-family: var(--serif); font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.5; color: var(--muted); max-width: 52ch; }
 .empty { color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
 
 .pilot { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
 .pilot > div { padding: 18px 20px 18px 0; border-bottom: 1px solid var(--line); }
-.pilot strong { display: block; font: 500 1.75rem/1.15 var(--sans); letter-spacing: -.02em; }
+.pilot strong { display: block; font: 500 1.75rem/1.15 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .pilot span { display: block; color: var(--muted); font-size: .85rem; line-height: 1.4; margin-top: 4px; max-width: 22ch; }
 @media (max-width: 1000px) { .pilot { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .pilot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .findings ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
 .findings li { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 8px 32px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); }
-.findings strong { font: 500 clamp(1.8rem, 3vw, 2.4rem)/1 var(--sans); letter-spacing: -.03em; }
+.findings strong { font: 300 clamp(2rem, 3.2vw, 2.6rem)/1 var(--serif); letter-spacing: -.02em; }
 .findings p { font-family: var(--serif); font-size: clamp(1.1rem, 1.4vw, 1.25rem); line-height: 1.55; margin: 0; max-width: 60ch; }
 @media (max-width: 640px) { .findings li { grid-template-columns: 1fr; } }
 
@@ -287,3 +298,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .chart-x span:first-child { transform: none; }
 .chart-x span:last-child { transform: translateX(-100%); }
 @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+.invite-mark { height: 30px; width: auto; margin-bottom: 28px; color: var(--ink); }
+.mail-sample { border-left: 1px solid var(--ink); padding: 4px 0 4px 20px; font-family: var(--serif); font-size: 1.05rem; line-height: 1.6; user-select: all; }
+.mail-sample p { margin: 0 0 .7em; overflow-wrap: anywhere; }

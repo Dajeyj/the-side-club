@@ -1,10 +1,9 @@
 import { randomBytes } from "crypto";
 import { db, must } from "@/lib/db";
 import { sendSms } from "@/lib/notify";
-import { isAllowedSmsTime } from "@/lib/format";
+import { hourOnly, isAllowedSmsTime } from "@/lib/format";
 
 const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
-const hour = (d: string) => new Date(d).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).replace(":", "h");
 
 /**
  * Relance unique d'une vente publiée, déjà alertée, qui a encore des places à X heures de sa fin.
@@ -27,7 +26,8 @@ export async function runReminders(now = new Date()) {
     if (!claimed.length) continue;
     const recipients = must(await db.rpc("reminder_recipients", { p_offer: o.id })) as { id: string; phone: string }[];
     if (!recipients.length) { done.push({ offer: o.id, sent: 0 }); continue; }
-    const text = `The Side Club : plus que ${left} place${left > 1 ? "s" : ""} pour ${o.events.name} (${o.category}), fin de la vente à ${hour(o.ends_at)}. {lien} STOP au [STOP_CODE]`;
+    // Message type : la rareté se constate, elle ne se martèle pas.
+    const text = `The Side Club : il reste ${left} place${left > 1 ? "s" : ""} pour ${o.events.name}. La vente se termine à ${hourOnly(o.ends_at)}. {lien} STOP au [STOP_CODE]`;
     const campaign = must(await db.from("sms_campaigns").insert({ offer_id: o.id, text, is_reminder: true }).select("id").single());
     await sendSms(recipients.map((m) => {
       const click_token = randomBytes(9).toString("base64url");

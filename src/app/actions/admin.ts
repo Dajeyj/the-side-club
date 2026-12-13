@@ -36,7 +36,7 @@ export async function createEvent(_: Res, f: FormData): Promise<Res> {
   return { ok: `Événement « ${name} » créé.` };
 }
 
-/** F4 : création d'une vente flash, en brouillon. */
+/** F4 : création d'une vente, en brouillon. */
 export async function createOffer(_: Res, f: FormData): Promise<Res> {
   await requireOperator();
   const price = Math.round(Number(str(f, "price").replace(",", ".")) * 100);
@@ -49,7 +49,7 @@ export async function createOffer(_: Res, f: FormData): Promise<Res> {
   const image = str(f, "image_url");
   if (image && !/^https:\/\//.test(image)) return { error: "Le visuel doit être une URL https." };
   const offer = must(await db.from("offers").insert({
-    event_id: str(f, "event_id"), category: str(f, "category"), description: str(f, "description") || null, image_url: image || null,
+    event_id: str(f, "event_id"), category: str(f, "category"), hospitality: f.get("hospitality") === "on", description: str(f, "description") || null, image_url: image || null,
     price_cents: price, stock_initial: stock, ends_at: endsAt.toISOString(),
     ...(starts ? { starts_at: parisLocalToDate(starts).toISOString() } : {}),
   }).select("id").single());

@@ -75,7 +75,7 @@ La même commande réinitialise le mot de passe d'un compte existant.
 
 1. **Inviter** (une fois par partenaire) : *Canaux* → nom du CE, type, audience (nombre de salariés qui recevront le lien). Le lien d'invitation s'affiche ; le CE le diffuse. Envoyez aussi au CE (à lui seul) le lien de sa **vue relais** : il y voit en direct le nombre de salariés inscrits, ceux des 30 derniers jours et le taux d'inscription, jamais leurs noms.
 2. **Créer l'événement** : *Événements* → nom, sport, lieu, ville, date et heure (heure de Paris), billets nominatifs ou non.
-3. **Créer la vente** : *Ventes* → événement, catégorie (ex. « Catégorie 1 tribune Sud »), prix membre par place, nombre de places, fin de vente, description, visuel (URL d'une image ; sans visuel, le terrain du sport est dessiné). La vente est créée **en brouillon**, invisible des membres. *Aperçu membre* permet de la voir.
+3. **Créer la vente** : *Ventes* → événement, catégorie (ex. « Catégorie 1 tribune Sud »), prix membre par place, nombre de places, fin de vente, description, visuel (URL d'une image ; sans visuel, le terrain du sport est dessiné). La vente est créée **en brouillon**, invisible des membres. *Aperçu membre* permet de la voir. Cochez *Vente d'hospitalité* pour une loge ou un salon : elle est signalée en laiton aux membres (couleur réservée à l'hospitalité).
 4. **Publier** : la vente apparaît dans *Ventes en cours* pour tous les membres.
 5. **Envoyer l'alerte** : la page de la vente indique combien de membres sont ciblables. Le ciblage est automatique :
    - membres actifs ayant consenti aux SMS,
