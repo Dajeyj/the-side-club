@@ -90,7 +90,16 @@ La même commande réinitialise le mot de passe d'un compte existant.
 8. **Relance automatique** : si la vente a encore des places X heures avant sa fin (6 h par défaut, réglable dans *Règles*, 0 pour désactiver), un SMS « plus que N places » part une seule fois aux membres déjà alertés qui n'ont pas acheté, dans la limite du plafond hebdomadaire et des horaires d'envoi. Elle apparaît comme un envoi de la vente et compte dans ses indicateurs.
 9. **Clôturer** : la vente se ferme seule à l'heure de fin ou quand tout est vendu ; *Clôturer maintenant* l'arrête plus tôt.
 
-### Indicateurs du pilote (onglet Pilote)
+### Tableau de bord (onglet Pilote)
+En tête, le chiffre d'affaires récupéré et sa courbe cumulée (survol : chaque commande). Puis :
+- les six indicateurs du pilote (détail ci-dessous) ;
+- **Ce que disent les chiffres** : des constats calculés, affichés seulement quand les données les soutiennent : rentabilité des SMS (coût estimé à 0,045 € le SMS), vitesse d'écoulement, meilleur créneau d'envoi, sport porteur et sport faible, canal le plus rentable par inscrit ;
+- du SMS à l'achat, vitesse d'écoulement sur 12 h, créneaux d'envoi (jour × moment, les cases avec trop peu d'envois en gris), chiffre d'affaires par sport ;
+- par CE et canal, puis par vente.
+
+Chaque canal a son tableau de bord (*Canaux* → nom du canal) : son chiffre d'affaires, ses inscriptions dans le temps, l'engagement de ses membres comparé au club, leurs sports préférés, ses achats par vente, et ses deux liens (invitation et vue relais).
+
+### Indicateurs du pilote
 
 | Indicateur | Calcul |
 | --- | --- |
@@ -156,6 +165,19 @@ stripe.cmd listen --events checkout.session.completed --forward-to localhost:300
 ```
 Carte de test : `4242 4242 4242 4242`, date future, code au choix.
 
+### Données de démo
+Pour présenter le tableau de bord, un script crée 90 jours d'activité fictive : 5 canaux, environ 1 000 membres, 17 ventes, 4 000 SMS et 250 commandes. Les dates sont recalées sur le jour du lancement ; relancez-le la veille d'une démo.
+
+```powershell
+npm run demo:seed
+```
+
+```powershell
+npm run demo:purge
+```
+
+`demo:seed` efface la démo précédente puis la recrée ; `demo:purge` l'efface seulement. Tout est marqué « démo » en base : ces membres ne reçoivent jamais de SMS, et aucune vraie donnée n'est touchée. **Ne pas lancer pendant le pilote** : les chiffres fictifs s'ajouteraient aux vrais.
+
 ### Tests
 ```powershell
 npm test
@@ -196,7 +218,7 @@ Schéma dans `supabase/migrations/`, à appliquer dans l'ordre. L'app accède à
 
 ## 6. Avant d'ouvrir le pilote
 
-- [ ] Supprimer les données de test (membres fictifs, commandes de test) de la base.
+- [ ] Effacer la démo (`npm run demo:purge`) et les données de test (membres fictifs, commandes de test).
 - [x] Créer les comptes opérateurs de l'agence et supprimer le compte de test.
 - [ ] Passer Stripe en mode réel avec le compte de l'agence, puis recréer le webhook vers `https://theside.club/api/stripe/webhook`.
 - [ ] Tester une réponse STOP réelle à un SMS d'alerte.

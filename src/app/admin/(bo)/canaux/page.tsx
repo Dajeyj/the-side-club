@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db, must } from "@/lib/db";
 import { ActionForm } from "@/components/ActionForm";
 import { createChannel } from "@/app/actions/admin";
@@ -6,18 +7,15 @@ const TYPES: Record<string, string> = { ce: "CE", entreprise: "Entreprise", clie
 
 export default async function Channels() {
   const channels = must(await db.from("channel_stats").select("*").order("name"));
-  const base = process.env.APP_URL ?? "http://localhost:3000";
   return (
     <>
       <h1>Canaux d&apos;invitation</h1>
-      <p className="muted">Chaque CE, entreprise ou fichier client reçoit son propre lien : les inscrits et les ventes lui sont rattachés.</p>
+      <p className="muted">Chaque CE, entreprise ou fichier client reçoit son propre lien : les inscrits et les ventes lui sont rattachés. Le lien d&apos;invitation, la vue relais et le tableau de bord de chaque canal sont sur sa page.</p>
       <div className="table-wrap" style={{ marginBottom: 40 }}><table>
-        <thead><tr><th>Canal</th><th>Type</th><th>Lien d&apos;invitation à diffuser</th><th>Vue relais (à envoyer au CE seulement)</th><th className="num">Inscrits</th><th className="num">Audience</th></tr></thead>
+        <thead><tr><th>Canal</th><th>Type</th><th className="num">Inscrits</th><th className="num">Audience</th></tr></thead>
         <tbody>{channels.map((c) => (
           <tr key={c.id}>
-            <td>{c.name}</td><td>{TYPES[c.type]}</td>
-            <td><code>{base}/rejoindre/{c.invite_code}</code></td>
-            <td><code>{base}/relais/{c.relay_token}</code></td>
+            <td><Link href={`/admin/canaux/${c.id}`}>{c.name}</Link></td><td>{TYPES[c.type]}</td>
             <td className="num">{c.members}</td><td className="num">{c.audience_size ?? "—"}</td>
           </tr>
         ))}</tbody>

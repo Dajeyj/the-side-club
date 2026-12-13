@@ -7,7 +7,9 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/*.test.ts"
+    "test": "node --test src/lib/*.test.ts",
+    "demo:seed": "node --env-file=.env.local scripts/demo-data.mjs",
+    "demo:purge": "node --env-file=.env.local scripts/demo-data.mjs --purge"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
