@@ -127,7 +127,7 @@ Sur une période, le tableau ne garde que les ventes dont la fin tombe dans la p
 - **Côté membre** : double consentement à l'inscription (alertes, puis offres des partenaires officiels en case non cochée, liste sur `/partenaires`), chaque accord ou retrait horodaté (F16) ; dans *Mon compte*, consentements modifiables, téléchargement de ses données et suppression du compte (F17) ; page **À venir** pour se signaler sur un événement avant toute vente (F20).
 - **Avant-premières** (F19) : à la création d'une vente, choisir *Avant-première* pour un package vendu à l'avance, réservé au club. Le texte d'alerte proposé s'adapte.
 - **Partenaires officiels** : ils se gèrent dans *Règles*.
-- Non développé : la purge automatique des membres inactifs (F23), en attente de la durée de conservation à fixer.
+- **Purge des inactifs** (F23) : un membre sans clic, achat, connexion ni changement de consentement depuis 12 mois (réglable dans *Règles*, 0 pour jamais) est supprimé comme à sa demande, une fois par jour, sauf s'il a des billets pour un événement à venir. *Règles* indique combien seraient concernés au prochain passage.
 
 ---
 
@@ -209,6 +209,12 @@ La relance automatique passe par `GET /api/cron/relances`, protégée par la var
 
 ```
 curl -s -H "Authorization: Bearer <CRON_SECRET>" https://theside.club/api/cron/relances
+```
+
+La purge des membres inactifs passe par `GET /api/cron/purge`, avec le même secret, une fois par jour :
+
+```
+curl -s -H "Authorization: Bearer <CRON_SECRET>" https://theside.club/api/cron/purge
 ```
 
 ### Base de données
