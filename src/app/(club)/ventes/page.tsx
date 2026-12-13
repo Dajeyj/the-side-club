@@ -28,6 +28,7 @@ export default async function Sales() {
                   <h3>{o.events.name}</h3>
                   <p className="when">{dateLong(o.events.starts_at)}</p>
                   <p className="when">{o.events.venue}, {o.category}</p>
+                  {o.kind === "preview" && <span className="preview-label">Avant-première</span>}
                   {o.hospitality && <span className="hospitality-label">Hospitalité</span>}
                 </div>
                 <div className="sale-price">

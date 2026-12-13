@@ -3,7 +3,9 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { db, must } from "@/lib/db";
-import { requireMember } from "@/lib/session";
+import { clearSigned, requireMember } from "@/lib/session";
+import { logConsent } from "@/lib/consents";
+import { anonymizeMember } from "@/lib/members";
 import { OFFER_SELECT, type Offer } from "@/lib/offers";
 import { checkoutUrl, finalizeOrder, ORDER_SELECT, stripe } from "@/lib/orders";
 
@@ -55,5 +57,35 @@ export async function setAlerts(f: FormData) {
   must(await db.from("members").update(on
     ? { status: "active", unsubscribed_at: null, sms_consent_at: new Date().toISOString() }
     : { status: "unsubscribed", unsubscribed_at: new Date().toISOString() }).eq("id", member.id));
+  await logConsent(member.id, "alerts", on);
+  refresh();
+}
+
+/** F17 : offres des partenaires officiels, accordées ou retirées à tout moment. */
+export async function setPartners(f: FormData) {
+  const member = await requireMember();
+  const on = f.get("on") === "1";
+  must(await db.from("members").update({ partner_consent_at: on ? new Date().toISOString() : null }).eq("id", member.id));
+  await logConsent(member.id, "partners", on);
+  refresh();
+}
+
+/** F17 : suppression du compte à la demande du membre, après confirmation explicite. */
+export async function deleteAccount(_: { error?: string }, f: FormData): Promise<{ error?: string }> {
+  const member = await requireMember();
+  if (f.get("confirm") !== "on") return { error: "Cochez la case pour confirmer : la suppression ne peut pas être annulée." };
+  await anonymizeMember(member.id);
+  await clearSigned("member");
+  redirect("/?compte=supprime");
+}
+
+/** F20 : « Me prévenir pour cet événement », et son retrait. */
+export async function toggleInterest(f: FormData) {
+  const member = await requireMember();
+  const eventId = String(f.get("event_id") ?? "");
+  if (f.get("on") === "1") {
+    const { error } = await db.from("event_interests").insert({ member_id: member.id, event_id: eventId });
+    if (error && error.code !== "23505") throw new Error(error.message); // déjà suivi : rien à faire
+  } else must(await db.from("event_interests").delete().eq("member_id", member.id).eq("event_id", eventId));
   refresh();
 }

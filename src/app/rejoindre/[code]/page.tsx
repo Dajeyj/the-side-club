@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Topbar } from "@/components/Topbar";
 import { OtpForm } from "@/components/OtpForm";
@@ -31,6 +32,10 @@ export default async function Join({ params }: PageProps<"/rejoindre/[code]">) {
           <label className="check">
             <input type="checkbox" name="consent" />
             <span>J&apos;accepte de recevoir par SMS les ventes réservées aux membres de The Side Club. Désinscription à tout moment (STOP).</span>
+          </label>
+          <label className="check">
+            <input type="checkbox" name="partners" />
+            <span>J&apos;accepte de recevoir aussi, par SMS ou e-mail, les offres des <Link href="/partenaires" target="_blank">partenaires officiels</Link> de The Side Club. Retrait à tout moment depuis mon compte. (Facultatif)</span>
           </label>
         </OtpForm>
         </div>

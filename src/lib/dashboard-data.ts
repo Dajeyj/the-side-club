@@ -3,7 +3,7 @@ import type { OrderRow, SaleRow } from "@/lib/insights";
 
 /** PostgREST plafonne à 1000 lignes par requête : on lit page par page. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- les constructeurs PostgREST ont des types trop profonds pour être nommés ici
-async function all(query: (from: number, to: number) => PromiseLike<any>): Promise<unknown[]> {
+export async function all(query: (from: number, to: number) => PromiseLike<any>): Promise<unknown[]> {
   const out: unknown[] = [];
   for (let from = 0; ; from += 1000) {
     const page = must(await query(from, from + 999)) as unknown[];

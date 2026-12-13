@@ -128,7 +128,7 @@ async function build() {
       const cities = [...new Set([c.city, ...(rnd() < 0.25 ? ["paris"] : []), ...(rnd() < 0.15 ? ["bordeaux"] : [])])];
       members.push({
         id: randomUUID(), channel_id: c.id, phone: `+33699${String(n++).padStart(6, "0")}`, first_name: pick(FIRST), last_name: pick(LAST),
-        sms_consent_at: new Date(created).toISOString(), sms_consent_text: "Démo", status: "active", sports, cities, created_at: new Date(created).toISOString(), is_demo: true,
+        sms_consent_at: new Date(created).toISOString(), sms_consent_text: "Démo", partner_consent_at: rnd() < 0.38 ? new Date(created).toISOString() : null, status: "active", sports, cities, created_at: new Date(created).toISOString(), is_demo: true,
         _created: created, _unsub: null, _sms: [],
       });
     }

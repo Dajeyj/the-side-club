@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db, must } from "@/lib/db";
 import { requireMember } from "@/lib/session";
-import { setAlerts } from "@/app/actions/club";
+import { deleteAccount, setAlerts, setPartners } from "@/app/actions/club";
+import { ActionForm } from "@/components/ActionForm";
 import { dateShort, euros } from "@/lib/format";
 
 export default async function Account() {
@@ -44,6 +45,34 @@ export default async function Account() {
             <button className="btn btn-ghost">{active ? "Ne plus recevoir d'alertes" : "Réactiver les alertes"}</button>
           </form>
         </div>
+      </section>
+
+      <section>
+        <h2>Mes consentements</h2>
+        <dl className="meta consent-list">
+          <dt>Alertes du club</dt>
+          <dd>{active && member.sms_consent_at ? `Acceptées le ${dateShort(member.sms_consent_at)}` : "Retirées"}</dd>
+          <dt>Offres des <Link href="/partenaires">partenaires officiels</Link></dt>
+          <dd>{member.partner_consent_at ? `Acceptées le ${dateShort(member.partner_consent_at)}` : "Non acceptées"}</dd>
+        </dl>
+        <form action={setPartners}>
+          <input type="hidden" name="on" value={member.partner_consent_at ? "0" : "1"} />
+          <button className="btn btn-ghost">{member.partner_consent_at ? "Ne plus recevoir les offres des partenaires" : "Recevoir aussi les offres des partenaires"}</button>
+        </form>
+        <p className="muted small">Vos coordonnées ne sont jamais transmises aux partenaires : leurs offres passent par le club. Chaque changement est horodaté.</p>
+      </section>
+
+      <section>
+        <h2>Mes données</h2>
+        <p className="muted">Téléchargez tout ce que le club sait de vous : identité, préférences, consentements, alertes reçues et achats.</p>
+        <a className="btn btn-ghost" href="/compte/export">Télécharger mes données</a>
+        <details className="danger-zone">
+          <summary>Supprimer mon compte</summary>
+          <p className="muted">Votre nom, votre mobile, votre e-mail et vos préférences sont effacés, et vous ne recevrez plus rien. Vos achats restent enregistrés sans votre identité, pour la comptabilité de l&apos;agence ; les noms des porteurs d&apos;un événement à venir sont conservés jusqu&apos;à l&apos;émission des billets.</p>
+          <ActionForm action={deleteAccount} submit="Supprimer définitivement mon compte">
+            <label className="check"><input type="checkbox" name="confirm" /><span>Je comprends que la suppression est définitive.</span></label>
+          </ActionForm>
+        </details>
       </section>
     </>
   );

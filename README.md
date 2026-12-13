@@ -120,6 +120,17 @@ Sur une période, le tableau ne garde que les ventes dont la fin tombe dans la p
 
 ---
 
+### Membres et CRM (lot 2 de la spec)
+- **Membres** (F18) : statistiques de la sélection en haut, filtres à gauche (canal, sport, ville, événement suivi, statut, consentements, achats, réactivité, date d'inscription), liste triable au centre et fiche de chaque membre (préférences, consentements datés, alertes, achats). Un filtre s'enregistre comme **segment**, que l'on peut choisir au moment d'envoyer une alerte. *Exporter les chiffres* donne un CSV sans aucun nom. À la demande d'un membre, la fiche permet de le désinscrire ou de supprimer son compte.
+- **Droits d'accès** : à la création d'un opérateur, choisir *Équipe du club* (tout, fiches comprises) ou *Agence partenaire* (statistiques, segments et export, jamais de liste nominative).
+- **Demande** (F21, F22) : les rendez-vous attendus par les membres face aux places proposées, l'intérêt par sport et par ville, et le signal par entreprise (membres actifs, rendez-vous attendus, acheteurs, chiffre d'affaires). Toujours agrégé.
+- **Côté membre** : double consentement à l'inscription (alertes, puis offres des partenaires officiels en case non cochée, liste sur `/partenaires`), chaque accord ou retrait horodaté (F16) ; dans *Mon compte*, consentements modifiables, téléchargement de ses données et suppression du compte (F17) ; page **À venir** pour se signaler sur un événement avant toute vente (F20).
+- **Avant-premières** (F19) : à la création d'une vente, choisir *Avant-première* pour un package vendu à l'avance, réservé au club. Le texte d'alerte proposé s'adapte.
+- **Partenaires officiels** : ils se gèrent dans *Règles*.
+- Non développé : la purge automatique des membres inactifs (F23), en attente de la durée de conservation à fixer.
+
+---
+
 ## 3. Règles métier
 
 - Premier arrivé, premier servi. Le stock affiché baisse en temps réel.

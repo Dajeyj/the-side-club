@@ -356,3 +356,25 @@ th.cell-bar-col, td.cell-bar-col { min-width: 200px; }
 .skeleton .sk-line { width: 100%; height: 200px; animation-delay: .2s; }
 .skeleton .sk-row { width: 100%; height: 64px; animation-delay: .4s; }
 @keyframes breathe { 50% { opacity: .45; } }
+
+/* ——— Lot 2 : membres et CRM ——— */
+.partner-list { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid var(--ink); }
+.partner-list li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.partner-list h3 { margin: 0 0 4px; }
+.partner-admin { list-style: none; padding: 0; margin: 0 0 24px; border-top: 1px solid var(--line); }
+.partner-admin li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.consent-list { margin-bottom: 20px; }
+.danger-zone { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+.danger-zone summary { cursor: pointer; color: var(--alert); }
+.preview-label { display: block; font-size: .82rem; margin-top: 2px; color: var(--ink); }
+.crm { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(32px, 4vw, 56px); margin-top: 48px; align-items: start; }
+.crm-filters { position: sticky; top: 16px; }
+.crm-filters .field { margin-bottom: 4px; }
+.crm-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.segment-list { list-style: none; padding: 0; margin: 0 0 16px; border-top: 1px solid var(--line); }
+.segment-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.segment-list a[aria-current] { font-weight: 500; }
+@media (max-width: 960px) { .crm { grid-template-columns: 1fr; } .crm-filters { position: static; } .crm-split { grid-template-columns: 1fr; } }
+/* Back-office : le menu tient sur une ligne malgré ses onglets */
+.admin-shell .nav { gap: 6px 18px; font-size: .9rem; }
+.admin-shell .brand { font-size: 1.2rem; }

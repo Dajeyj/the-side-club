@@ -13,17 +13,20 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
   const { id } = await params;
   const { data: o } = await db.from("offer_stats").select("*").eq("id", id).maybeSingle<OfferStat>();
   if (!o) notFound();
-  const [left, channels, campaigns, orders, audience, { hospitality }] = await Promise.all([
+  const [left, channels, campaigns, orders, audience, { hospitality, kind }] = await Promise.all([
     seatsLeft(id),
     db.from("channels").select("id, name").order("name").then(must),
     db.from("campaign_stats").select("*").eq("offer_id", id).order("sent_at", { ascending: false }).then(must),
     db.from("orders").select("*, members(first_name, last_name, phone), ticket_holders(full_name)").eq("offer_id", id).in("status", ["paid", "refunded"]).order("paid_at").then(must),
     db.rpc("campaign_recipients", { p_offer: id, p_channels: null }).select("id").then(must) as Promise<{ id: string }[]>,
-    db.from("offers").select("hospitality").eq("id", id).single().then(must),
+    db.from("offers").select("hospitality, kind").eq("id", id).single().then(must),
   ]);
+  const segments = must(await db.from("segments").select("id, name").order("name"));
   const live = o.status === "published" && new Date(o.ends_at) > new Date();
   // Message type de la plateforme de marque : le fait d'abord, sans prix ni urgence.
-  const defaultText = `The Side Club : ${hospitality ? "une loge s'est libérée" : "des places se sont libérées"} pour ${o.event_name}, ${dayHour(o.event_starts_at)}. Pour vous d'abord : {lien} STOP au [STOP_CODE]`;
+  const defaultText = kind === "preview"
+    ? `The Side Club : avant-première pour ${o.event_name}, ${dayHour(o.event_starts_at)}. Des places réservées au club, avant tout le monde : {lien} STOP au [STOP_CODE]`
+    : `The Side Club : ${hospitality ? "une loge s'est libérée" : "des places se sont libérées"} pour ${o.event_name}, ${dayHour(o.event_starts_at)}. Pour vous d'abord : {lien} STOP au [STOP_CODE]`;
 
   return (
     <>
@@ -58,6 +61,11 @@ export default async function AdminOffer({ params }: PageProps<"/admin/ventes/[i
               <fieldset className="chips"><legend style={{ fontSize: "1rem", fontFamily: "inherit" }} className="muted">Canaux ciblés (aucun coché = tous)</legend>
                 {channels.map((c) => <label className="chip" key={c.id}><input type="checkbox" name="channels" value={c.id} /><span>{c.name}</span></label>)}
               </fieldset>
+              {segments.length > 0 && (
+                <label className="field"><span>Segment du CRM (facultatif : seuls ses membres sont alertés, en plus des règles habituelles)</span>
+                  <select name="segment"><option value="">Aucun</option>{segments.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+                </label>
+              )}
             </ActionForm>
           ) : <p className="muted">{o.status === "cancelled" ? "Vente annulée : plus aucun envoi possible." : "Publiez la vente pour envoyer une alerte."}</p>}
         </div>

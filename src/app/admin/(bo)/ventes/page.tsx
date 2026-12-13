@@ -30,6 +30,7 @@ export default async function AdminOffers({ searchParams }: PageProps<"/admin/ve
               <label className="field" style={{ flex: 1 }}><span>Ouverture (vide = dès publication)</span><input type="datetime-local" name="starts_at" /></label>
               <label className="field" style={{ flex: 1 }}><span>Fin de vente (heure de Paris)</span><input type="datetime-local" name="ends_at" required /></label>
             </div>
+            <label className="field"><span>Type de vente</span><select name="kind"><option value="last_minute">Dernière minute : places qui se libèrent, alertées par SMS</option><option value="preview">Avant-première : package vendu à l&apos;avance, réservé au club</option></select></label>
             <label className="check"><input type="checkbox" name="hospitality" /><span>Vente d&apos;hospitalité (loge, salon) : signalée en laiton aux membres</span></label>
             <label className="field"><span>Description</span><textarea name="description" /></label>
             <label className="field"><span>Visuel (URL https d&apos;une image)</span><input type="url" name="image_url" /></label>

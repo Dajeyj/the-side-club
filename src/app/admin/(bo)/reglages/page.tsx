@@ -1,11 +1,14 @@
 import { requireOperator } from "@/lib/session";
 import { db, must } from "@/lib/db";
 import { ActionForm } from "@/components/ActionForm";
-import { saveSettings } from "@/app/actions/admin";
+import { addPartner, removePartner, saveSettings } from "@/app/actions/admin";
 
 export default async function Settings() {
   await requireOperator(); // avant toute lecture : la mise en page seule ne bloque pas les données déjà en cours d'envoi
-  const s = must(await db.from("settings").select("*").single());
+  const [s, partners] = await Promise.all([
+    db.from("settings").select("*").single().then(must),
+    db.from("partners").select("id, name, url").order("name").then(must),
+  ]);
   return (
     <div style={{ maxWidth: 520 }}>
       <h1>Règles du club</h1>
@@ -16,6 +19,17 @@ export default async function Settings() {
         <label className="field"><span>SMS d&apos;alerte maximum par membre sur 7 jours</span><input type="number" name="weekly_sms_cap" min={1} max={60} defaultValue={s.weekly_sms_cap} required /></label>
         <label className="field"><span>Relance automatique : heures avant la fin d&apos;une vente pas écoulée (0 pour désactiver)</span><input type="number" name="reminder_hours" min={0} max={72} defaultValue={s.reminder_hours} required /></label>
         <p className="muted">La relance part une seule fois par vente, aux membres déjà alertés qui n&apos;ont pas acheté, dans la limite du plafond hebdomadaire et des horaires d&apos;envoi.</p>
+      </ActionForm>
+
+      <h2 style={{ marginTop: 64 }}>Partenaires officiels</h2>
+      <p className="muted">Ils figurent sur la page publique <a href="/partenaires" target="_blank">/partenaires</a>, que les membres consultent avant d&apos;accepter leurs offres.</p>
+      {partners.length > 0 && <ul className="partner-admin">{partners.map((p) => (
+        <li key={p.id}><span>{p.name}</span><form action={removePartner}><input type="hidden" name="id" value={p.id} /><button className="linkish">Retirer</button></form></li>
+      ))}</ul>}
+      <ActionForm action={addPartner} submit="Ajouter le partenaire">
+        <label className="field"><span>Nom</span><input type="text" name="name" required /></label>
+        <label className="field"><span>Ce qu&apos;il propose (une phrase)</span><input type="text" name="description" /></label>
+        <label className="field"><span>Site (URL https)</span><input type="url" name="url" /></label>
       </ActionForm>
     </div>
   );

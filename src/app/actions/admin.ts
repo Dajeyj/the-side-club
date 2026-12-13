@@ -9,6 +9,8 @@ import { sendSms } from "@/lib/notify";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { refundOrder } from "@/lib/orders";
 import { isAllowedSmsTime, parisLocalToDate } from "@/lib/format";
+import { loadCrm } from "@/lib/crm-data";
+import { applyFilters, parseFilters } from "@/lib/crm";
 
 type Res = { error?: string; ok?: string };
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -48,7 +50,7 @@ export async function createOffer(_: Res, f: FormData): Promise<Res> {
   const image = str(f, "image_url");
   if (image && !/^https:\/\//.test(image)) return { error: "Le visuel doit être une URL https." };
   const offer = must(await db.from("offers").insert({
-    event_id: str(f, "event_id"), category: str(f, "category"), hospitality: f.get("hospitality") === "on", description: str(f, "description") || null, image_url: image || null,
+    event_id: str(f, "event_id"), category: str(f, "category"), hospitality: f.get("hospitality") === "on", kind: str(f, "kind") === "preview" ? "preview" : "last_minute", description: str(f, "description") || null, image_url: image || null,
     price_cents: price, stock_initial: stock, ends_at: endsAt.toISOString(),
     ...(starts ? { starts_at: parisLocalToDate(starts).toISOString() } : {}),
   }).select("id").single());
@@ -75,9 +77,16 @@ export async function sendCampaign(_: Res, f: FormData): Promise<Res> {
   const offer = must(await db.from("offers").select("status, ends_at").eq("id", offerId).single());
   if (offer.status !== "published" || new Date(offer.ends_at) <= new Date()) return { error: "Publiez la vente avant d'envoyer l'alerte." };
 
-  const recipients = must(await db.rpc("campaign_recipients", { p_offer: offerId, p_channels: channels.length ? channels : null })) as { id: string; phone: string }[];
-  if (!recipients.length) return { error: "Aucun membre ne correspond (préférences, consentement, plafond hebdomadaire ou déjà alerté)." };
-  const campaign = must(await db.from("sms_campaigns").insert({ offer_id: offerId, text, channel_ids: channels.length ? channels : null }).select("id").single());
+  let recipients = must(await db.rpc("campaign_recipients", { p_offer: offerId, p_channels: channels.length ? channels : null })) as { id: string; phone: string }[];
+  // F18 : un segment du CRM restreint encore la cible (les règles de consentement, de préférences et de plafond restent appliquées).
+  const segmentId = str(f, "segment") || null;
+  if (segmentId) {
+    const seg = must(await db.from("segments").select("filters").eq("id", segmentId).single());
+    const inSegment = new Set(applyFilters((await loadCrm()).rows, parseFilters(seg.filters as Record<string, string>)).map((m) => m.id));
+    recipients = recipients.filter((r) => inSegment.has(r.id));
+  }
+  if (!recipients.length) return { error: "Aucun membre ne correspond (préférences, consentement, plafond hebdomadaire, segment ou déjà alerté)." };
+  const campaign = must(await db.from("sms_campaigns").insert({ offer_id: offerId, text, channel_ids: channels.length ? channels : null, segment_id: segmentId }).select("id").single());
   await sendSms(recipients.map((m) => {
     const click_token = randomBytes(9).toString("base64url");
     return { phone: m.phone, member_id: m.id, campaign_id: campaign.id, kind: "campaign" as const, click_token, body: text.replace("{lien}", `${APP_URL}/s/${click_token}`) };
@@ -135,7 +144,8 @@ export async function createOperator(_: Res, f: FormData): Promise<Res> {
   const password = String(f.get("password") ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "E-mail invalide." };
   if (password.length < 10) return { error: "Mot de passe de 10 caractères minimum." };
-  const { error } = await db.from("operators").insert({ email, password_hash: await hashPassword(password) });
+  const role = str(f, "role") === "agence" ? "agence" : "club";
+  const { error } = await db.from("operators").insert({ email, role, password_hash: await hashPassword(password) });
   if (error) return { error: error.code === "23505" ? "Cet e-mail a déjà un compte." : error.message };
   refresh();
   return { ok: `Compte créé pour ${email}. Transmettez-lui son mot de passe par un autre canal que l'e-mail.` };
@@ -168,4 +178,21 @@ export async function changeMyPassword(_: Res, f: FormData): Promise<Res> {
   if (next === current) return { error: "Le nouveau mot de passe doit être différent de l'actuel." };
   must(await db.from("operators").update({ password_hash: await hashPassword(next) }).eq("id", me.id));
   return { ok: "Mot de passe changé. Il servira à votre prochaine connexion." };
+}
+
+/** F16 : partenaires officiels affichés sur /partenaires. */
+export async function addPartner(_: Res, f: FormData): Promise<Res> {
+  await requireOperator();
+  const name = str(f, "name"), url = str(f, "url");
+  if (!name) return { error: "Le nom est requis." };
+  if (url && !/^https:\/\//.test(url)) return { error: "Le site doit être une URL https." };
+  must(await db.from("partners").insert({ name, description: str(f, "description") || null, url: url || null }));
+  refresh();
+  return { ok: `${name} ajouté aux partenaires.` };
+}
+
+export async function removePartner(f: FormData) {
+  await requireOperator();
+  must(await db.from("partners").delete().eq("id", str(f, "id")));
+  refresh();
 }

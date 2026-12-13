@@ -48,9 +48,18 @@ export async function requireMember(next?: string): Promise<Member> {
   return m;
 }
 
-export async function requireOperator(): Promise<{ id: string; email: string }> {
+export type Operator = { id: string; email: string; role: "club" | "agence" };
+
+export async function requireOperator(): Promise<Operator> {
   const s = await readSigned<{ id: string }>("operator");
-  const { data } = s ? await db.from("operators").select("id, email").eq("id", s.id).maybeSingle() : { data: null };
+  const { data } = s ? await db.from("operators").select("id, email, role").eq("id", s.id).maybeSingle() : { data: null };
   if (!data) redirect("/admin/connexion");
-  return data;
+  return data as Operator;
+}
+
+/** Données nominatives des membres : réservées à l'équipe du club, jamais à l'agence partenaire (spec, F18). */
+export async function requireClubTeam(): Promise<Operator> {
+  const op = await requireOperator();
+  if (op.role !== "club") redirect("/admin/membres");
+  return op;
 }

@@ -27,7 +27,7 @@ export default async function OfferPage({ params }: PageProps<"/ventes/[id]">) {
         <OfferVisual sport={ev.sport} imageUrl={offer.image_url} draw />
       </div>
       <div>
-        <p className="eyebrow">{offer.hospitality ? "Hospitalité, réservée aux membres" : "Accès réservé aux membres"}</p>
+        <p className="eyebrow">{offer.kind === "preview" ? "Avant-première, réservée au club" : offer.hospitality ? "Hospitalité, réservée aux membres" : "Accès réservé aux membres"}</p>
         <h1>{ev.name}</h1>
         <dl className="meta">
           <dt>Date</dt><dd>{dateLong(ev.starts_at)}</dd>

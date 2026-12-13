@@ -9,7 +9,7 @@ import { verifyPassword } from "@/lib/password";
 
 export type OtpState = { step: "phone" | "code"; phone?: string; error?: string; devCode?: string; next?: string };
 
-const CONSENT_TEXT = "J'accepte de recevoir par SMS les ventes réservées aux membres de The Side Club. Désinscription à tout moment (STOP).";
+import { CONSENT_TEXT, PARTNER_CONSENT_TEXT } from "@/lib/consents";
 
 /** Étape 1 de la connexion : envoi du code à un membre existant. */
 export async function loginSendCode(_: OtpState, f: FormData): Promise<OtpState> {
@@ -37,7 +37,7 @@ export async function joinSendCode(_: OtpState, f: FormData): Promise<OtpState> 
   if (f.get("consent") !== "on") return { step: "phone", error: "Le consentement aux alertes SMS est nécessaire : c'est le cœur du club." };
 
   // Les données d'inscription attendent la validation du code dans un cookie signé (30 min).
-  await setSigned("signup", { channel_id: channel.id, phone, first_name: firstName, last_name: lastName, email: email || null }, 1800);
+  await setSigned("signup", { channel_id: channel.id, phone, first_name: firstName, last_name: lastName, email: email || null, partners: f.get("partners") === "on" }, 1800);
   const r = await requestOtp(phone);
   return r.error ? { step: "phone", error: r.error } : { step: "code", phone, devCode: r.devCode, next: "/preferences?bienvenue=1" };
 }
@@ -49,12 +49,18 @@ export async function verifyCode(_: { error?: string }, f: FormData): Promise<{ 
 
   let { data: member } = await db.from("members").select("id").eq("phone", phone).maybeSingle();
   if (!member) {
-    const s = await readSigned<{ channel_id: string; phone: string; first_name: string; last_name: string; email: string | null }>("signup");
+    const s = await readSigned<{ channel_id: string; phone: string; first_name: string; last_name: string; email: string | null; partners?: boolean }>("signup");
     if (!s || s.phone !== phone) return { error: "Inscription expirée, recommencez." };
+    const now = new Date().toISOString();
     member = must(await db.from("members").insert({
       channel_id: s.channel_id, phone, first_name: s.first_name, last_name: s.last_name, email: s.email,
-      sms_consent_at: new Date().toISOString(), sms_consent_text: CONSENT_TEXT,
+      sms_consent_at: now, sms_consent_text: CONSENT_TEXT, partner_consent_at: s.partners ? now : null,
     }).select("id").single());
+    // F16 : preuve horodatée de chaque consentement, avec le texte exact accepté.
+    must(await db.from("consents").insert([
+      { member_id: member!.id, kind: "alerts", granted: true, text: CONSENT_TEXT, source: "inscription" },
+      ...(s.partners ? [{ member_id: member!.id, kind: "partners", granted: true, text: PARTNER_CONSENT_TEXT, source: "inscription" }] : []),
+    ]));
     await clearSigned("signup");
   }
   await setSigned("member", { id: member!.id }, 60 * 60 * 24 * 30);

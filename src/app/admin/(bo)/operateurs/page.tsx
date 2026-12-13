@@ -6,16 +6,17 @@ import { dateShort } from "@/lib/format";
 
 export default async function Operators() {
   const me = await requireOperator();
-  const operators = must(await db.from("operators").select("id, email, created_at").order("email"));
+  const operators = must(await db.from("operators").select("id, email, role, created_at").order("email"));
   return (
     <>
       <h1>Opérateurs</h1>
       <p className="muted">Les personnes de l&apos;agence qui ont accès au back-office.</p>
       <div className="table-wrap" style={{ marginBottom: 48 }}><table>
-        <thead><tr><th>E-mail</th><th>Créé le</th><th /></tr></thead>
+        <thead><tr><th>E-mail</th><th>Accès</th><th>Créé le</th><th /></tr></thead>
         <tbody>{operators.map((o) => (
           <tr key={o.id}>
             <td>{o.email}{o.id === me.id && <span className="muted"> (vous)</span>}</td>
+            <td>{o.role === "agence" ? "Agence partenaire : chiffres seulement" : "Équipe du club : tout"}</td>
             <td>{dateShort(o.created_at)}</td>
             <td style={{ textAlign: "right" }}>
               {o.id !== me.id && operators.length > 1 && (
@@ -32,6 +33,7 @@ export default async function Operators() {
         <h3>Ajouter un opérateur</h3>
         <ActionForm action={createOperator} submit="Créer le compte">
           <label className="field"><span>E-mail</span><input type="email" name="email" autoComplete="off" required /></label>
+          <label className="field"><span>Accès</span><select name="role"><option value="club">Équipe du club : tout, fiches membres comprises</option><option value="agence">Agence partenaire : statistiques et segments, sans liste nominative</option></select></label>
           <label className="field"><span>Mot de passe initial (10 caractères minimum)</span><input type="password" name="password" autoComplete="new-password" minLength={10} required /></label>
         </ActionForm>
       </div>

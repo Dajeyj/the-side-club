@@ -3,7 +3,7 @@ import { db, must } from "./db";
 export const OFFER_SELECT = "*, events(*)";
 
 export type Offer = {
-  id: string; event_id: string; category: string; description: string | null; image_url: string | null; hospitality: boolean;
+  id: string; event_id: string; category: string; description: string | null; image_url: string | null; hospitality: boolean; kind: "last_minute" | "preview";
   price_cents: number; stock_initial: number; starts_at: string; ends_at: string; status: "draft" | "published" | "closed" | "cancelled";
   events: { id: string; name: string; sport: string; venue: string; city: string; starts_at: string; nominative: boolean };
 };

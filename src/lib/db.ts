@@ -19,4 +19,5 @@ export type Member = {
   id: string; channel_id: string | null; phone: string; email: string | null;
   first_name: string; last_name: string; status: "active" | "unsubscribed";
   sports: string[]; cities: string[]; event_ids: string[];
+  partner_consent_at: string | null; sms_consent_at: string | null; deleted_at: string | null; created_at: string;
 };
