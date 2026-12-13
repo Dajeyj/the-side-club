@@ -197,7 +197,7 @@ Schéma dans `supabase/migrations/`, à appliquer dans l'ordre. L'app accède à
 ## 6. Avant d'ouvrir le pilote
 
 - [ ] Supprimer les données de test (membres fictifs, commandes de test) de la base.
-- [ ] Créer les comptes opérateurs de l'agence et supprimer le compte de test.
+- [x] Créer les comptes opérateurs de l'agence et supprimer le compte de test.
 - [ ] Passer Stripe en mode réel avec le compte de l'agence, puis recréer le webhook vers `https://theside.club/api/stripe/webhook`.
 - [ ] Tester une réponse STOP réelle à un SMS d'alerte.
 - [ ] Faire valider par un juriste les textes (consentement, SMS, conditions de vente de l'agence).
