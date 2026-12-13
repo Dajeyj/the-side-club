@@ -166,6 +166,8 @@ L'app est construite par Hostinger à partir d'une archive du dépôt git (sans 
 1. `git archive --format=zip -o theside-club.zip HEAD`
 2. Envoyer l'archive dans `public_html` du site theside.club, puis lancer un build Node.js (Next.js, Node 24, `npm run build`, sortie `.next`). Ces deux étapes se font depuis hPanel ou par l'API Hostinger.
 
+Le code est aussi sur GitHub (`Dajeyj/the-side-club`, branche `main`, privé). Une fois GitHub relié au site dans hPanel (*Sites web → theside.club → Gérer → Avancé → Git*), chaque `git push` sur `main` reconstruit le site, et l'archive n'est plus nécessaire.
+
 Le build utilise webpack (`next build --webpack`) et une config en JavaScript (`next.config.mjs`) : le compilateur natif de Next.js ne fonctionne pas sur les serveurs Hostinger (glibc trop ancienne).
 
 ### Tâche planifiée (relances)
