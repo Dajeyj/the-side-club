@@ -16,22 +16,25 @@ export type MemberRow = { id: string; channel_id: string | null; created_at: str
 export type ChannelStat = { id: string; name: string; type: string; invite_code: string; relay_token: string; audience_size: number | null;
   members: number; unsubscribed: number; seats_sold: number; revenue_cents: number };
 
-/** Tout ce que les tableaux de bord lisent, filtré sur la période (since) et éventuellement un canal. */
-export async function loadDashboard(since: string | null, channelId?: string) {
+/** Tout ce que les tableaux de bord lisent, filtré sur la période [since, until[ et éventuellement un canal. */
+export async function loadDashboard(since: string | null, channelId?: string, until?: string) {
   const offersQ = (f: number, t: number) => {
     let q = db.from("offer_stats").select("*").neq("status", "draft");
     if (since) q = q.gte("ends_at", since);
+    if (until) q = q.lt("ends_at", until);
     return q.order("ends_at", { ascending: false }).range(f, t);
   };
   const ordersQ = (f: number, t: number) => {
     let q = db.from("orders").select("offer_id, channel_id, member_id, quantity, amount_cents, paid_at").eq("status", "paid");
     if (since) q = q.gte("paid_at", since);
+    if (until) q = q.lt("paid_at", until);
     if (channelId) q = q.eq("channel_id", channelId);
     return q.range(f, t);
   };
   const campaignsQ = (f: number, t: number) => {
     let q = db.from("campaign_stats").select("sent, unsubscribed_48h, sent_at");
     if (since) q = q.gte("sent_at", since);
+    if (until) q = q.lt("sent_at", until);
     return q.range(f, t);
   };
   const membersQ = (f: number, t: number) => {

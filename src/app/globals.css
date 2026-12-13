@@ -310,3 +310,49 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .invite-mark { height: 30px; width: auto; margin-bottom: 28px; color: var(--ink); }
 .mail-sample { border-left: 1px solid var(--ink); padding: 4px 0 4px 20px; font-family: var(--serif); font-size: 1.05rem; line-height: 1.6; user-select: all; }
 .mail-sample p { margin: 0 0 .7em; overflow-wrap: anywhere; }
+
+/* ——— Tableau de bord : finitions ———
+   Une séquence au chargement (le chiffre monte, la courbe se trace, les indicateurs se posent), puis les données
+   apparaissent quand on les atteint en défilant. Tout reste immobile si l'appareil réduit les animations. */
+.value-vs { color: var(--ink); white-space: nowrap; }
+.delta { display: block; margin-top: 6px; font-style: normal; font-size: .8rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pilot-note { grid-column: 1 / -1; margin: 10px 0 0; }
+.rise > div { animation: rise .7s var(--ease) both; animation-delay: calc(.5s + var(--i, 0) * 90ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.grow .bar { transform-origin: left center; transition: transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
+.grow[data-reveal="wait"] .bar { transform: scaleX(0); }
+.grow .heat-cell { transition: opacity .7s ease; transition-delay: calc(var(--i, 0) * 25ms); }
+.grow[data-reveal="wait"] .heat-cell { opacity: 0; }
+
+/* En ce moment : les ventes ouvertes, une ligne chacune */
+.live-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.live-list li { display: grid; grid-template-columns: minmax(0, 1fr) 140px 150px 130px 110px; gap: 20px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.live-list a { text-decoration: none; }
+.live-list a strong { font-weight: 500; }
+.live-list .num { text-align: right; font-variant-numeric: tabular-nums; }
+.live-meter { height: 4px; background: var(--stone); border-radius: 2px; overflow: hidden; }
+.live-meter span { display: block; height: 100%; background: var(--pitch); }
+@media (max-width: 760px) { .live-list li { grid-template-columns: 1fr auto; } .live-list li .live-meter { grid-column: 1 / -1; order: 5; } }
+
+/* Tableaux : en-tête fixe au défilement, tri au clic */
+@media (min-width: 900px) { .sticky-table { overflow: visible; } }
+.sticky-table th { position: sticky; top: 0; z-index: 2; background: var(--paper); box-shadow: inset 0 -1px 0 var(--ink); padding-top: 14px; }
+.th-sort { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: baseline; color: inherit; }
+.th-sort:hover { color: var(--ink); }
+.th-sort:focus-visible { outline: 2px solid var(--pitch); outline-offset: 3px; }
+th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
+.th-dir { display: inline-block; width: .8em; font-size: .8em; }
+.sticky-table tbody tr { transition: background-color .15s; }
+.sticky-table tbody tr:hover { background: color-mix(in oklab, var(--stone) 45%, var(--paper)); }
+.cell-sub { display: block; }
+th.cell-bar-col, td.cell-bar-col { min-width: 200px; }
+
+/* Chargement des pages du back-office */
+.skeleton { display: grid; gap: 22px; padding-top: 8px; }
+.skeleton span { display: block; background: var(--stone); border-radius: 2px; animation: breathe 1.6s ease-in-out infinite; }
+.skeleton .sk-title { width: 38%; height: 46px; }
+.skeleton .sk-figure { width: 52%; height: 110px; }
+.skeleton .sk-line { width: 100%; height: 200px; animation-delay: .2s; }
+.skeleton .sk-row { width: 100%; height: 64px; animation-delay: .4s; }
+@keyframes breathe { 50% { opacity: .45; } }

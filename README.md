@@ -91,11 +91,12 @@ La même commande réinitialise le mot de passe d'un compte existant.
 9. **Clôturer** : la vente se ferme seule à l'heure de fin ou quand tout est vendu ; *Clôturer maintenant* l'arrête plus tôt.
 
 ### Tableau de bord
-En tête, le chiffre d'affaires récupéré et sa courbe cumulée (survol : chaque commande). Puis :
+En tête, le chiffre d'affaires récupéré et sa courbe cumulée (survol : chaque commande) ; sur une période, l'écart avec la période précédente de même durée. Puis :
 - les six indicateurs du pilote (détail ci-dessous) ;
 - **Ce que disent les chiffres** : des constats calculés, affichés seulement quand les données les soutiennent : rentabilité des SMS (coût estimé à 0,045 € le SMS), vitesse d'écoulement, meilleur créneau d'envoi, sport porteur et sport faible, canal le plus rentable par inscrit ;
 - du SMS à l'achat, vitesse d'écoulement sur 12 h, créneaux d'envoi (jour × moment, les cases avec trop peu d'envois en gris), chiffre d'affaires par sport ;
-- par CE et canal, puis par vente.
+- **En ce moment** : les ventes ouvertes, places restantes et fin de vente ;
+- par CE et canal, puis par vente : tableaux triables d'un clic sur une colonne, en-tête fixe au défilement.
 
 Chaque canal a son tableau de bord (*Canaux* → nom du canal) : son chiffre d'affaires, ses inscriptions dans le temps, l'engagement de ses membres comparé au club, leurs sports préférés, ses achats par vente, et ses deux liens (invitation et vue relais).
 
