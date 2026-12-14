@@ -310,6 +310,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .invite-mark { height: 30px; width: auto; margin-bottom: 28px; color: var(--ink); }
 .mail-sample { border-left: 1px solid var(--ink); padding: 4px 0 4px 20px; font-family: var(--serif); font-size: 1.05rem; line-height: 1.6; user-select: all; }
 .mail-sample p { margin: 0 0 .7em; overflow-wrap: anywhere; }
+.kit { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.kit li { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.kit a { font-weight: 500; }
 
 /* ——— Tableau de bord : finitions ———
    Une séquence au chargement (le chiffre monte, la courbe se trace, les indicateurs se posent), puis les données

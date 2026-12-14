@@ -37,6 +37,18 @@ export default async function Relay({ params }: PageProps<"/relais/[token]">) {
           <h3>Votre lien d&apos;invitation</h3>
           <p className="muted">À rediffuser dans votre newsletter ou sur votre intranet.</p>
           <p><code style={{ wordBreak: "break-all" }}>{invite}</code></p>
+          <h3 style={{ marginTop: 40 }}>Le kit de communication</h3>
+          <p className="muted">À votre nom, avec votre lien d&apos;invitation.</p>
+          <ul className="kit">
+            <li>
+              <a href={`/relais/${token}/kit/affiche`} download>Télécharger l&apos;affiche A4</a>
+              <span className="muted">Pour vos panneaux et salles de pause, avec un QR code vers votre invitation.</span>
+            </li>
+            <li>
+              <a href={`/relais/${token}/kit/banniere`} download>Télécharger la bannière intranet</a>
+              <span className="muted">1200 × 360 px, à relier à votre lien d&apos;invitation sur votre site.</span>
+            </li>
+          </ul>
           <h3 style={{ marginTop: 40 }}>Le mot à envoyer à vos salariés</h3>
           <p className="muted">Prêt à copier dans un e-mail ou sur votre intranet.</p>
           <div className="mail-sample">
